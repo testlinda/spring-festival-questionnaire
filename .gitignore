@@ -1,0 +1,8 @@
+# Font binaries and generated font payloads -- keep out of git.
+# Local copies live in ../_local-assets/ for testing.
+fonts/
+*.otf
+*.ttf
+*.woff
+*.woff2
+js/jinxuan-fonts.js

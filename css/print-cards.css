@@ -1,0 +1,143 @@
+/**
+ * Address card sheet (admin.html, export tab).
+ *
+ * Layout: A4 portrait, 2 columns x 4 rows, card 95mm x 54mm, gap 3mm,
+ * top margin 5mm, columns centred horizontally ((210 - 95*2 - 3) / 2 = 8.5mm).
+ *
+ * Colours are fixed on purpose. theme.js puts .dark on <html> by default; any
+ * dark: variant here would print white text on white paper.
+ */
+
+.card-sheet-preview {
+  overflow-x: auto;
+  padding: 16px;
+  background: #e5e7eb;
+  border-radius: 8px;
+}
+
+.card-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.card-page {
+  width: 210mm;
+  height: 297mm;
+  box-sizing: border-box;
+  padding: 5mm 8.5mm;
+  display: grid;
+  grid-template-columns: 95mm 95mm;
+  grid-template-rows: repeat(4, 54mm);
+  gap: 3mm;
+  align-content: start;
+  background: #ffffff;
+  color: #111111;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+.address-card {
+  position: relative;
+  box-sizing: border-box;
+  width: 95mm;
+  height: 54mm;
+  padding: 4mm;
+  overflow: hidden;
+  color: #111111;
+  background: #ffffff;
+}
+
+.address-card.is-overflowing {
+  outline: 0.6mm solid #dc2626;
+}
+
+/* Crop marks: 3mm L-shapes at each corner */
+.crop-mark {
+  position: absolute;
+  width: 3mm;
+  height: 3mm;
+  border: 0 solid #999999;
+}
+.crop-mark.tl { top: 0; left: 0; border-top-width: 0.2mm; border-left-width: 0.2mm; }
+.crop-mark.tr { top: 0; right: 0; border-top-width: 0.2mm; border-right-width: 0.2mm; }
+.crop-mark.bl { bottom: 0; left: 0; border-bottom-width: 0.2mm; border-left-width: 0.2mm; }
+.crop-mark.br { bottom: 0; right: 0; border-bottom-width: 0.2mm; border-right-width: 0.2mm; }
+
+.card-sender {
+  font-family: 'AddressCard-Sender';
+  font-size: 8pt;
+  line-height: 1.4;
+}
+.card-sender-name {
+  font-size: 9pt;
+}
+
+.card-divider {
+  border: 0;
+  border-top: 0.2mm solid #cccccc;
+  margin: 2mm 0;
+}
+
+.card-recipient {
+  font-family: 'AddressCard-Recipient';
+  line-height: 1.4;
+}
+.card-recipient-name {
+  font-size: 14pt;
+  margin-bottom: 1mm;
+}
+.card-recipient-address {
+  font-size: 11pt;
+  word-break: break-all;
+}
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+/* body.print-address-cards is set while the export tab is active (js/admin.js). */
+@media print {
+  html,
+  body.print-address-cards {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body.print-address-cards > *:not(#app),
+  body.print-address-cards #app > *:not(#admin-tabs),
+  body.print-address-cards .export-controls {
+    display: none !important;
+  }
+
+  body.print-address-cards #app,
+  body.print-address-cards #admin-tabs,
+  body.print-address-cards .card-sheet-preview {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    background: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+  }
+
+  body.print-address-cards .card-sheet {
+    display: block;
+  }
+
+  body.print-address-cards .card-page {
+    box-shadow: none;
+    break-after: page;
+  }
+
+  body.print-address-cards .card-page:last-child {
+    break-after: auto;
+  }
+
+  body.print-address-cards .address-card.is-overflowing {
+    outline: none;
+  }
+}

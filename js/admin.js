@@ -37,7 +37,19 @@ const app = new Vue({
     addresses: [],
     sortBy: null,  // 'name', 'zone_id', 'last_update'
     sortOrder: 'asc',  // 'asc' or 'desc'
-    
+
+    // Address card export
+    selectedUids: [],
+    overflowingUids: [],
+    addressCardConfig: {
+      sender: { name: '', address: '', phone: '' },
+      fontUrls: { sender: '', recipient: '' }
+    },
+    fontStatus: {
+      sender: { state: 'none', fileName: '' },     // state: none | loading | ready | error
+      recipient: { state: 'none', fileName: '' }
+    },
+
     // Upload
     uploadProgress: null
   },
@@ -47,7 +59,13 @@ const app = new Vue({
     
     // Wait for API Manager initialization
     await window.waitForAPI();
-    
+
+    const cardConfig = window.apiManager.config.addressCard || {};
+    this.addressCardConfig = {
+      sender: { ...this.addressCardConfig.sender, ...(cardConfig.sender || {}) },
+      fontUrls: { ...this.addressCardConfig.fontUrls, ...(cardConfig.fontUrls || {}) }
+    };
+
     // Check admin permissions
     await this.checkAdminStatus();
   },
@@ -97,9 +115,70 @@ const app = new Vue({
       }
       
       return sorted;
+    },
+
+    fontsReady() {
+      return this.fontStatus.sender.state === 'ready' && this.fontStatus.recipient.state === 'ready';
+    },
+
+    cardSender() {
+      const clean = window.addressCardExport.cleanValue;
+      const sender = this.addressCardConfig.sender;
+      return {
+        name: clean(sender.name),
+        address: clean(sender.address),
+        phone: clean(sender.phone)
+      };
+    },
+
+    senderConfigured() {
+      return Boolean(this.cardSender.name || this.cardSender.address);
+    },
+
+    /**
+     * Cards in the order the list is displayed (sortedAddresses).
+     */
+    selectedCards() {
+      const clean = window.addressCardExport.cleanValue;
+      return this.sortedAddresses
+        .filter(addr => this.selectedUids.includes(addr._uid))
+        .map(addr => ({
+          uid: addr._uid,
+          name: clean(addr.name),
+          zoneAndAddress: [clean(addr.zone_id), clean(addr.address)].filter(Boolean).join(' ')
+        }));
+    },
+
+    cardPages() {
+      return window.addressCardExport.chunk(this.selectedCards, 8);
+    },
+
+    canPrint() {
+      return this.fontsReady && this.selectedCards.length > 0;
     }
   },
-  
+
+  watch: {
+    activeTab(newTab) {
+      if ((newTab === 'addresses' || newTab === 'export') && this.addresses.length === 0) {
+        this.loadAddresses();
+      }
+      document.body.classList.toggle('print-address-cards', newTab === 'export');
+      if (newTab === 'export') {
+        this.loadFontsFromConfig();
+        this.checkCardOverflow();
+      }
+    },
+
+    selectedCards() {
+      this.checkCardOverflow();
+    },
+
+    fontsReady() {
+      this.checkCardOverflow();
+    }
+  },
+
   methods: {
     /**
      * Sort address list
@@ -281,7 +360,10 @@ const app = new Vue({
           } else {
             this.addresses = [];
           }
-          console.log('Address list loaded:', this.addresses);
+          // Backend rows have no id; _uid is stable until the next reload.
+          this.addresses = this.addresses.map((addr, i) => ({ ...addr, _uid: i + 1 }));
+          this.selectAllCompleteAddresses();
+          console.log('Address list loaded:', this.addresses.length);
         }
       } catch (error) {
         console.error('Failed to load address list:', error);
@@ -432,6 +514,93 @@ const app = new Vue({
         toast.style.animation = 'slideOutRight 0.3s ease-out';
         setTimeout(() => toast.remove(), 300);
       }, 3000);
+    },
+
+    /**
+     * True when name, zone_id or address is empty or a placeholder such as "not found".
+     */
+    isIncompleteAddress(addr) {
+      const isMissing = window.addressCardExport.isMissing;
+      return isMissing(addr.name) || isMissing(addr.zone_id) || isMissing(addr.address);
+    },
+
+    selectAllCompleteAddresses() {
+      this.selectedUids = this.addresses
+        .filter(addr => !this.isIncompleteAddress(addr))
+        .map(addr => addr._uid);
+    },
+
+    deselectAllAddresses() {
+      this.selectedUids = [];
+    },
+
+    toggleAddressSelection(uid) {
+      const idx = this.selectedUids.indexOf(uid);
+      if (idx > -1) {
+        this.selectedUids.splice(idx, 1);
+      } else {
+        this.selectedUids.push(uid);
+      }
+    },
+
+    async handleFontFile(event, role) {
+      const file = event.target.files[0];
+      // Reset so picking the same file again still fires change.
+      event.target.value = '';
+      if (!file) {
+        return;
+      }
+
+      this.fontStatus[role] = { state: 'loading', fileName: file.name };
+      try {
+        await window.addressCardExport.loadFontFromFile(role, file);
+        this.fontStatus[role] = { state: 'ready', fileName: file.name };
+      } catch (error) {
+        console.error('Font load failed:', role, error.name);
+        this.fontStatus[role] = { state: 'error', fileName: file.name };
+        this.showToast('字型檔無法讀取', 'error');
+      }
+    },
+
+    async loadFontsFromConfig() {
+      const urls = this.addressCardConfig.fontUrls;
+      for (const role of ['sender', 'recipient']) {
+        const state = this.fontStatus[role].state;
+        if (!urls[role] || state === 'ready' || state === 'loading') {
+          continue;
+        }
+        this.fontStatus[role] = { state: 'loading', fileName: urls[role] };
+        try {
+          await window.addressCardExport.loadFontFromUrl(role, urls[role]);
+          this.fontStatus[role] = { state: 'ready', fileName: urls[role] };
+        } catch (error) {
+          console.error('Font load from URL failed:', role, error.name);
+          this.fontStatus[role] = { state: 'error', fileName: urls[role] };
+          this.showToast('字型 URL 載入失敗，請改用選檔', 'error');
+        }
+      }
+    },
+
+    /**
+     * Measures clipped cards. Runs only on the export tab: hidden cards measure 0.
+     */
+    async checkCardOverflow() {
+      if (this.activeTab !== 'export') {
+        return;
+      }
+      await this.$nextTick();
+      await document.fonts.ready;
+      this.overflowingUids = window.addressCardExport.findOverflowingCards(this.$refs.cardSheet);
+    },
+
+    async printAddressCards() {
+      if (!this.canPrint) {
+        return;
+      }
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      await window.addressCardExport.printCards(`address-cards-${date}`);
     }
   }
 });

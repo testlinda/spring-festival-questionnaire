@@ -18,6 +18,7 @@
   
   <!-- Custom Styles -->
   <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/print-cards.css">
 </head>
 <body class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
   
@@ -111,12 +112,19 @@
           >
             ⚙️ 系統配置
           </button>
+          <button
+            @click="activeTab = 'export'"
+            :class="activeTab === 'export' ? 'border-emerald-700 text-emerald-700 dark:text-emerald-300' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'"
+            class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors"
+          >
+            🖨️ 地址卡列印
+          </button>
         </nav>
       </div>
     </div>
 
     <!-- Tab Content -->
-    <div v-if="isAdmin">
+    <div v-if="isAdmin" id="admin-tabs">
       <!-- Messages Tab -->
       <div v-show="activeTab === 'messages'" class="space-y-6">
         <div class="card">
@@ -204,10 +212,6 @@
                   <td colspan="5" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
                     暫無資料
                   </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
                 </tr>
               </tbody>
             </table>
@@ -332,6 +336,130 @@
         </div>
       </div>
 
+      <!-- Address Card Export Tab -->
+      <div v-show="activeTab === 'export'" class="space-y-6">
+        <div class="export-controls space-y-6">
+
+          <!-- Fonts -->
+          <div class="card">
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">🔤 字型</h2>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+              字型檔只在這個瀏覽器分頁內使用，不會上傳。關閉或重新整理分頁後需要重選。
+            </p>
+            <div class="grid md:grid-cols-2 gap-6">
+              <div v-for="role in [{ key: 'sender', label: '寄件者字型（金萱半糖 Medium）' }, { key: 'recipient', label: '收件者字型（金萱七分糖 Bold）' }]" :key="role.key" class="space-y-2">
+                <label :for="'font-' + role.key" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                  {{ role.label }}
+                </label>
+                <input :id="'font-' + role.key" type="file" accept=".otf,.ttf" @change="handleFontFile($event, role.key)" class="block w-full text-sm text-gray-700 dark:text-gray-300">
+                <p class="text-sm">
+                  <span v-if="fontStatus[role.key].state === 'none'" class="text-gray-500 dark:text-gray-400">未選擇</span>
+                  <span v-else-if="fontStatus[role.key].state === 'loading'" class="text-blue-600 dark:text-blue-400">載入中：{{ fontStatus[role.key].fileName }}</span>
+                  <span v-else-if="fontStatus[role.key].state === 'ready'" class="text-emerald-700 dark:text-emerald-300">✓ 已載入：{{ fontStatus[role.key].fileName }}</span>
+                  <span v-else class="text-red-600 dark:text-red-400">字型檔無法讀取：{{ fontStatus[role.key].fileName }}</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sender config warning -->
+          <div v-if="!senderConfigured" class="bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-400 p-4 rounded">
+            <p class="text-sm text-amber-700 dark:text-amber-200">
+              ⚠️ config.json 的 addressCard.sender 尚未設定，卡片上的寄件者會是空白。
+            </p>
+          </div>
+
+          <!-- Address selection -->
+          <div class="card">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 class="text-2xl font-bold text-gray-900 dark:text-white">📮 選擇地址</h2>
+              <div class="flex gap-2">
+                <button @click="selectAllCompleteAddresses" class="btn bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-900 dark:text-emerald-200 dark:hover:bg-emerald-800 text-sm border border-emerald-200 dark:border-emerald-700">
+                  全選完整資料
+                </button>
+                <button @click="deselectAllAddresses" class="btn bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600 text-sm border border-gray-200 dark:border-gray-600">
+                  全部取消
+                </button>
+                <button @click="loadAddresses" class="btn bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-900 dark:text-emerald-200 dark:hover:bg-emerald-800 text-sm border border-emerald-200 dark:border-emerald-700">
+                  🔄 載入
+                </button>
+              </div>
+            </div>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+              已選 {{ selectedCards.length }} 張，共 {{ cardPages.length }} 頁。順序與「地址清單」分頁的排序相同。
+            </p>
+            <div class="max-h-96 overflow-y-auto divide-y divide-gray-200 dark:divide-gray-700 border border-gray-200 dark:border-gray-700 rounded">
+              <label v-for="addr in sortedAddresses" :key="addr._uid" class="flex items-start gap-3 p-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800">
+                <input type="checkbox" class="mt-1" :checked="selectedUids.includes(addr._uid)" @change="toggleAddressSelection(addr._uid)">
+                <div class="flex-1 text-sm">
+                  <div class="font-medium text-gray-900 dark:text-white">
+                    {{ addr.name || '(無姓名)' }}
+                    <span v-if="isIncompleteAddress(addr)" class="ml-2 px-2 py-0.5 text-xs rounded bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200">資料不完整</span>
+                  </div>
+                  <div class="text-gray-600 dark:text-gray-400">{{ addr.zone_id || '-' }} {{ addr.address || '-' }}</div>
+                </div>
+              </label>
+              <p v-if="sortedAddresses.length === 0" class="p-6 text-center text-gray-500 dark:text-gray-400">暫無資料</p>
+            </div>
+          </div>
+
+          <!-- Print -->
+          <div class="card">
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">🖨️ 列印</h2>
+            <button @click="printAddressCards" :disabled="!canPrint" class="btn bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-700 dark:hover:bg-emerald-800 disabled:opacity-50 disabled:cursor-not-allowed">
+              🖨️ 列印地址卡
+            </button>
+            <p v-if="!fontsReady" class="mt-2 text-sm text-red-600 dark:text-red-400">請先選擇字型檔（寄件者與收件者各一支）。</p>
+            <p v-else-if="selectedCards.length === 0" class="mt-2 text-sm text-red-600 dark:text-red-400">請先勾選地址。</p>
+            <p v-if="overflowingUids.length > 0" class="mt-2 text-sm text-red-600 dark:text-red-400">
+              ⚠️ 有 {{ overflowingUids.length }} 張卡片文字超出範圍，會被裁掉（預覽中以紅框標示）。
+            </p>
+            <div class="mt-4 text-sm text-gray-600 dark:text-gray-400">
+              <p class="font-medium mb-1">列印對話框請設定：</p>
+              <ul class="list-disc list-inside space-y-1">
+                <li>目的地：另存為 PDF，或選印表機</li>
+                <li>紙張：A4</li>
+                <li>縮放：100%（預設）</li>
+                <li>邊界：無</li>
+              </ul>
+              <p class="mt-2">請使用 Chrome 或 Edge。</p>
+            </div>
+          </div>
+
+          <h2 class="text-2xl font-bold text-gray-900 dark:text-white">👁️ 預覽</h2>
+          <p v-if="!fontsReady && cardPages.length > 0" class="text-sm text-amber-700 dark:text-amber-300">字型尚未載入，預覽暫用系統字型。</p>
+        </div>
+
+        <!-- Card sheet: the preview is the printed output. Fixed colours only, no dark: classes. -->
+        <div v-if="cardPages.length > 0" class="card-sheet-preview">
+          <div class="card-sheet" ref="cardSheet">
+            <div v-for="(page, pageIndex) in cardPages" :key="pageIndex" class="card-page">
+              <div
+                v-for="card in page"
+                :key="card.uid"
+                :data-card-uid="card.uid"
+                :class="['address-card', { 'is-overflowing': overflowingUids.includes(card.uid) }]"
+              >
+                <span class="crop-mark tl"></span>
+                <span class="crop-mark tr"></span>
+                <span class="crop-mark bl"></span>
+                <span class="crop-mark br"></span>
+                <div class="card-sender">
+                  <div v-if="cardSender.name" class="card-sender-name">{{ cardSender.name }}</div>
+                  <div v-if="cardSender.address">{{ cardSender.address }}</div>
+                  <div v-if="cardSender.phone">{{ cardSender.phone }}</div>
+                </div>
+                <hr class="card-divider">
+                <div class="card-recipient">
+                  <div class="card-recipient-name">{{ card.name }}</div>
+                  <div class="card-recipient-address">{{ card.zoneAndAddress }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 
@@ -345,6 +473,8 @@
   <script src="./js/api.js"></script>
   <!-- Theme Manager -->
   <script src="./js/theme.js"></script>
+  <!-- Address Card Export -->
+  <script src="./js/export-address.js"></script>
   <!-- Dev Panel (開發用) -->
   <script src="./js/dev-panel.js"></script>
   <!-- Admin Script -->
