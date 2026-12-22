@@ -1,18 +1,22 @@
 @echo off
-chcp 65001 >nul
+rem Console output must stay ASCII: cmd splits UTF-8 echo text into bogus commands.
+
+where python >nul 2>nul
+if errorlevel 1 (
+    echo [ERROR] python not found. Install Python 3: https://www.python.org/downloads/
+    pause
+    exit /b 1
+)
+
 echo ========================================
-echo   春節賀卡系統 - 本地測試伺服器
+echo   Spring Festival card - local server
 echo ========================================
+echo   Index:  http://localhost:8000/index.html
+echo   Edit:   http://localhost:8000/edit.html
+echo   Result: http://localhost:8000/result.html
+echo   Admin:  http://localhost:8000/admin.html
 echo.
-echo 正在啟動本地伺服器...
-echo.
-echo 伺服器啟動後，請在瀏覽器訪問：
-echo   - 首頁: http://localhost:8000/index.html
-echo   - 測試頁: http://localhost:8000/test-phase2.html
-echo   - 管理後台: http://localhost:8000/admin.html
-echo.
-echo 按 Ctrl+C 可以停止伺服器
-echo ========================================
+echo Press Ctrl+C to stop the server.
 echo.
 
 python -m http.server 8000

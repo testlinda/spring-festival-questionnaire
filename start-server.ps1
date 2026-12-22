@@ -1,32 +1,23 @@
-# 春節賀卡系統 - 本地測試伺服器啟動腳本
+# Local static server for the Spring Festival card site.
+# Console output must stay ASCII: Windows PowerShell 5.1 reads BOM-less files
+# with the system code page, so non-ASCII text breaks parsing.
 
-Write-Host "========================================" -ForegroundColor Cyan
-Write-Host "  春節賀卡系統 - 本地測試伺服器" -ForegroundColor Yellow
-Write-Host "========================================" -ForegroundColor Cyan
-Write-Host ""
-Write-Host "正在啟動本地伺服器..." -ForegroundColor Green
-Write-Host ""
-Write-Host "伺服器啟動後，請在瀏覽器訪問：" -ForegroundColor White
-Write-Host "  - 首頁:       " -NoNewline; Write-Host "http://localhost:8000/index.html" -ForegroundColor Green
-Write-Host "  - 編輯頁:     " -NoNewline; Write-Host "http://localhost:8000/edit.html" -ForegroundColor Green
-Write-Host "  - 結果頁:     " -NoNewline; Write-Host "http://localhost:8000/result.html" -ForegroundColor Green
-Write-Host "  - 測試頁:     " -NoNewline; Write-Host "http://localhost:8000/test-phase2.html" -ForegroundColor Green
-Write-Host "  - 管理後台:   " -NoNewline; Write-Host "http://localhost:8000/admin.html" -ForegroundColor Green
-Write-Host ""
-Write-Host "按 Ctrl+C 可以停止伺服器" -ForegroundColor Yellow
-Write-Host "========================================" -ForegroundColor Cyan
-Write-Host ""
+$port = 8000
 
-# 嘗試使用 Python 啟動伺服器
-try {
-    python -m http.server 8000
-} catch {
-    Write-Host "❌ 找不到 Python，請安裝 Python 3" -ForegroundColor Red
-    Write-Host "   下載位置: https://www.python.org/downloads/" -ForegroundColor Yellow
-    Write-Host ""
-    Write-Host "或者使用其他方式啟動伺服器：" -ForegroundColor White
-    Write-Host "  1. VS Code Live Server 擴充功能" -ForegroundColor Cyan
-    Write-Host "  2. Node.js http-server: npm install -g http-server" -ForegroundColor Cyan
-    Write-Host ""
-    pause
+if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
+    Write-Host "[ERROR] python not found. Install Python 3: https://www.python.org/downloads/" -ForegroundColor Red
+    exit 1
 }
+
+Write-Host "========================================" -ForegroundColor Cyan
+Write-Host "  Spring Festival card - local server" -ForegroundColor Yellow
+Write-Host "========================================" -ForegroundColor Cyan
+Write-Host "  Index:  http://localhost:$port/index.html"
+Write-Host "  Edit:   http://localhost:$port/edit.html"
+Write-Host "  Result: http://localhost:$port/result.html"
+Write-Host "  Admin:  http://localhost:$port/admin.html"
+Write-Host ""
+Write-Host "Press Ctrl+C to stop the server." -ForegroundColor Yellow
+Write-Host ""
+
+python -m http.server $port
