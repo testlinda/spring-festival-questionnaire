@@ -1,8 +1,9 @@
 /**
  * Address card export: runtime font registration and printing.
  *
- * Fonts are registered with the FontFace API from an ArrayBuffer (user-selected
- * file or a URL from config.json). They never live in the repo or on the site.
+ * Fonts are registered with the FontFace API from a file the user picks. They
+ * never live in the repo, on the site, or in config.json (which is public):
+ * the fonts are commercial and must not be distributed.
  *
  * A FontFace is only valid in the document that registered it, so printing must
  * happen in this page (window.print), never in a window opened with window.open.
@@ -50,15 +51,6 @@
 
   async function loadFontFromFile(role, file) {
     const buffer = await file.arrayBuffer();
-    await registerFont(role, buffer);
-  }
-
-  async function loadFontFromUrl(role, url) {
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error('Font fetch failed: HTTP ' + response.status);
-    }
-    const buffer = await response.arrayBuffer();
     await registerFont(role, buffer);
   }
 
@@ -151,7 +143,6 @@
   window.addressCardExport = {
     FONT_FAMILIES,
     loadFontFromFile,
-    loadFontFromUrl,
     isMissing,
     cleanValue,
     loadSender,

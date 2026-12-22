@@ -42,7 +42,6 @@ const app = new Vue({
     selectedUids: [],
     overflowingUids: [],
     senderInput: { name: '', address: '', phone: '' },  // persisted in localStorage only
-    fontUrls: { sender: '', recipient: '' },
     fontStatus: {
       sender: { state: 'none', fileName: '' },     // state: none | loading | ready | error
       recipient: { state: 'none', fileName: '' }
@@ -58,8 +57,6 @@ const app = new Vue({
     // Wait for API Manager initialization
     await window.waitForAPI();
 
-    const cardConfig = window.apiManager.config.addressCard || {};
-    this.fontUrls = { ...this.fontUrls, ...(cardConfig.fontUrls || {}) };
     this.senderInput = window.addressCardExport.loadSender();
 
     // Check admin permissions
@@ -161,7 +158,6 @@ const app = new Vue({
       }
       document.body.classList.toggle('print-address-cards', newTab === 'export');
       if (newTab === 'export') {
-        this.loadFontsFromConfig();
         this.checkCardOverflow();
       }
     },
@@ -565,25 +561,6 @@ const app = new Vue({
         console.error('Font load failed:', role, error.name);
         this.fontStatus[role] = { state: 'error', fileName: file.name };
         this.showToast('字型檔無法讀取', 'error');
-      }
-    },
-
-    async loadFontsFromConfig() {
-      const urls = this.fontUrls;
-      for (const role of ['sender', 'recipient']) {
-        const state = this.fontStatus[role].state;
-        if (!urls[role] || state === 'ready' || state === 'loading') {
-          continue;
-        }
-        this.fontStatus[role] = { state: 'loading', fileName: urls[role] };
-        try {
-          await window.addressCardExport.loadFontFromUrl(role, urls[role]);
-          this.fontStatus[role] = { state: 'ready', fileName: urls[role] };
-        } catch (error) {
-          console.error('Font load from URL failed:', role, error.name);
-          this.fontStatus[role] = { state: 'error', fileName: urls[role] };
-          this.showToast('字型 URL 載入失敗，請改用選檔', 'error');
-        }
       }
     },
 

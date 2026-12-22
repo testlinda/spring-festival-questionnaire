@@ -65,12 +65,6 @@
       "required": true
     }
   },
-  "addressCard": {
-    "fontUrls": {
-      "sender": "",
-      "recipient": ""
-    }
-  },
   "storage": {
     "keys": {
       "theme": "spring-festival-theme",
