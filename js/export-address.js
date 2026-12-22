@@ -21,6 +21,11 @@
 
   const PLACEHOLDER_VALUES = ['not found'];
 
+  // Sender details are personal data. They stay in this browser's localStorage
+  // and must never go into config.json, which is served publicly.
+  const SENDER_STORAGE_KEY = 'spring-festival-card-sender';
+  const EMPTY_SENDER = { name: '', address: '', phone: '' };
+
   function assertRole(role) {
     if (!Object.prototype.hasOwnProperty.call(FONT_FAMILIES, role)) {
       throw new Error('Unknown font role: ' + role);
@@ -72,6 +77,37 @@
     return isMissing(value) ? '' : String(value).trim();
   }
 
+  function loadSender() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SENDER_STORAGE_KEY) || '{}');
+      return {
+        name: String(saved.name || ''),
+        address: String(saved.address || ''),
+        phone: String(saved.phone || '')
+      };
+    } catch (error) {
+      console.error('Sender load failed:', error.name);
+      return { ...EMPTY_SENDER };
+    }
+  }
+
+  /**
+   * Returns false when localStorage is unavailable (private mode, quota).
+   */
+  function saveSender(sender) {
+    try {
+      localStorage.setItem(SENDER_STORAGE_KEY, JSON.stringify({
+        name: sender.name,
+        address: sender.address,
+        phone: sender.phone
+      }));
+      return true;
+    } catch (error) {
+      console.error('Sender save failed:', error.name);
+      return false;
+    }
+  }
+
   function chunk(list, size) {
     const pages = [];
     for (let i = 0; i < list.length; i += size) {
@@ -118,6 +154,8 @@
     loadFontFromUrl,
     isMissing,
     cleanValue,
+    loadSender,
+    saveSender,
     chunk,
     findOverflowingCards,
     printCards

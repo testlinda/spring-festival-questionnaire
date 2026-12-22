@@ -41,10 +41,8 @@ const app = new Vue({
     // Address card export
     selectedUids: [],
     overflowingUids: [],
-    addressCardConfig: {
-      sender: { name: '', address: '', phone: '' },
-      fontUrls: { sender: '', recipient: '' }
-    },
+    senderInput: { name: '', address: '', phone: '' },  // persisted in localStorage only
+    fontUrls: { sender: '', recipient: '' },
     fontStatus: {
       sender: { state: 'none', fileName: '' },     // state: none | loading | ready | error
       recipient: { state: 'none', fileName: '' }
@@ -61,10 +59,8 @@ const app = new Vue({
     await window.waitForAPI();
 
     const cardConfig = window.apiManager.config.addressCard || {};
-    this.addressCardConfig = {
-      sender: { ...this.addressCardConfig.sender, ...(cardConfig.sender || {}) },
-      fontUrls: { ...this.addressCardConfig.fontUrls, ...(cardConfig.fontUrls || {}) }
-    };
+    this.fontUrls = { ...this.fontUrls, ...(cardConfig.fontUrls || {}) };
+    this.senderInput = window.addressCardExport.loadSender();
 
     // Check admin permissions
     await this.checkAdminStatus();
@@ -123,7 +119,7 @@ const app = new Vue({
 
     cardSender() {
       const clean = window.addressCardExport.cleanValue;
-      const sender = this.addressCardConfig.sender;
+      const sender = this.senderInput;
       return {
         name: clean(sender.name),
         address: clean(sender.address),
@@ -176,6 +172,16 @@ const app = new Vue({
 
     fontsReady() {
       this.checkCardOverflow();
+    },
+
+    senderInput: {
+      deep: true,
+      handler(sender) {
+        if (!window.addressCardExport.saveSender(sender)) {
+          this.showToast('寄件者資訊無法儲存在此瀏覽器', 'warning');
+        }
+        this.checkCardOverflow();
+      }
     }
   },
 
@@ -563,7 +569,7 @@ const app = new Vue({
     },
 
     async loadFontsFromConfig() {
-      const urls = this.addressCardConfig.fontUrls;
+      const urls = this.fontUrls;
       for (const role of ['sender', 'recipient']) {
         const state = this.fontStatus[role].state;
         if (!urls[role] || state === 'ready' || state === 'loading') {

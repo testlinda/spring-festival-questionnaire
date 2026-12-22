@@ -66,11 +66,6 @@
     }
   },
   "addressCard": {
-    "sender": {
-      "name": "",
-      "address": "",
-      "phone": ""
-    },
     "fontUrls": {
       "sender": "",
       "recipient": ""

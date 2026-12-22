@@ -362,10 +362,28 @@
             </div>
           </div>
 
-          <!-- Sender config warning -->
-          <div v-if="!senderConfigured" class="bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-400 p-4 rounded">
-            <p class="text-sm text-amber-700 dark:text-amber-200">
-              ⚠️ config.json 的 addressCard.sender 尚未設定，卡片上的寄件者會是空白。
+          <!-- Sender (localStorage only, never config.json) -->
+          <div class="card">
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">✉️ 寄件者</h2>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+              只儲存在這台電腦的瀏覽器裡，不會上傳。換電腦或清除瀏覽器資料後需要重填。
+            </p>
+            <div class="grid md:grid-cols-3 gap-4">
+              <div>
+                <label for="sender-name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">姓名</label>
+                <input id="sender-name" v-model="senderInput.name" type="text" class="input text-sm" autocomplete="off">
+              </div>
+              <div>
+                <label for="sender-address" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">地址（含郵遞區號）</label>
+                <input id="sender-address" v-model="senderInput.address" type="text" class="input text-sm" autocomplete="off">
+              </div>
+              <div>
+                <label for="sender-phone" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">電話（選填）</label>
+                <input id="sender-phone" v-model="senderInput.phone" type="text" class="input text-sm" autocomplete="off">
+              </div>
+            </div>
+            <p v-if="!senderConfigured" class="mt-3 text-sm text-amber-700 dark:text-amber-300">
+              ⚠️ 尚未填寫寄件者，卡片上的寄件者會是空白。
             </p>
           </div>
 
