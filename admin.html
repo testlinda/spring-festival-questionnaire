@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="黑西西🐻賀卡地址收集系統 - 管理後台">
-  <meta name="theme-color" content="#92400e">
+  <meta name="theme-color" content="#cfe3d6">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚙️</text></svg>" />
   <title>管理後台 - 黑西西🐻賀卡</title>
   
@@ -12,10 +12,26 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class'
+      darkMode: 'class',
+      // Forest palette: remaps the grey and emerald classes used on this page
+      theme: {
+        extend: {
+          colors: {
+            gray: { 50: '#f3f1e4', 100: '#e8ecdd', 200: '#d3decb', 300: '#b5c8ad', 400: '#a3b5a2', 500: '#627465', 600: '#4b5d4f', 700: '#35503f', 800: '#1d3127', 900: '#14251d' },
+            emerald: { 100: '#dcead3', 200: '#b9d8ae', 300: '#a9d6a0', 400: '#7fb77f', 500: '#5d9467', 600: '#477656', 700: '#2f5d46', 800: '#24402f', 900: '#28493a' }
+          }
+        }
+      }
     }
   </script>
   
+  <!-- Saved theme, before first paint -->
+  <script>
+    try {
+      if (localStorage.getItem('spring-festival-theme') === 'dark') document.documentElement.classList.add('dark');
+    } catch (error) { /* storage blocked: light theme */ }
+  </script>
+
   <!-- Custom Styles -->
   <link rel="stylesheet" href="./css/styles.css">
   <link rel="stylesheet" href="./css/print-cards.css">

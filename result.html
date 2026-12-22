@@ -4,111 +4,81 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="黑西西🐻賀卡地址收集系統 - 送出成功" />
-    <meta name="theme-color" content="#ef4444" />
+    <meta name="theme-color" content="#cfe3d6" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🌳</text></svg>" />
     <title>送出成功 - 黑西西🐻賀卡</title>
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        darkMode: 'class',
-      }
-    </script>
-    
-    <!-- Custom Styles -->
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&display=swap" />
+
+    <!-- Styles -->
     <link rel="stylesheet" href="./css/styles.css" />
+    <link rel="stylesheet" href="./css/forest.css" />
+
+    <!-- Runs before first paint: saved theme, page transition cover -->
+    <script>
+      (function (root) {
+        try {
+          if (localStorage.getItem('spring-festival-theme') === 'dark') root.classList.add('dark');
+          if (sessionStorage.getItem('forest-arriving')) root.classList.add('arriving');
+          sessionStorage.removeItem('forest-arriving');
+        } catch (error) { /* storage blocked: light theme, no transition */ }
+      })(document.documentElement);
+    </script>
   </head>
-  <body class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
-    <!-- Toast Container -->
-    <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2"></div>
-    
-    <!-- Theme Toggle Button -->
-    <button 
-      data-theme-toggle 
-      class="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-white dark:bg-gray-800 shadow-lg hover:shadow-xl border-2 border-gray-200 dark:border-gray-700 transition-all duration-300 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-green-500 hover:scale-110"
-      aria-label="切換深色模式"
-    >
-      <!-- Sun Icon (深色模式時顯示) -->
-      <svg data-theme-icon="sun" class="w-6 h-6 text-yellow-500 hidden" fill="currentColor" viewBox="0 0 20 20">
-        <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd" />
-      </svg>
-      
-      <!-- Moon Icon (淺色模式時顯示) -->
-      <svg data-theme-icon="moon" class="w-6 h-6 text-gray-700 dark:text-gray-300" fill="currentColor" viewBox="0 0 20 20">
-        <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
-      </svg>
+  <body class="forest">
+    <div id="toast-container" role="status" aria-live="polite"></div>
+
+    <button type="button" data-theme-toggle class="theme-toggle" aria-label="切換至深色模式">
+      <svg data-theme-icon="sun" class="hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd" /></svg>
+      <svg data-theme-icon="moon" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" /></svg>
     </button>
-    
-    <div class="container mx-auto px-4 py-8 max-w-2xl">
-    <div id="app" class="space-y-6">
-      <!-- Header Image -->
-      <div id="header-image" class="w-full mb-6">
-        <img :src="headerSrc" alt="Spring Festival" class="w-full h-auto" />
-      </div>
-      <!-- Success Card -->
-      <div class="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-gray-800 dark:to-gray-700 border-2 border-green-400 dark:border-green-600 rounded-xl shadow-lg p-8 fade-in text-center">
-        <div class="mb-6">
-          <div class="inline-flex items-center justify-center w-20 h-20 bg-green-500 rounded-full mb-4">
-            <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+
+    <div id="app" v-cloak>
+      <forest-hero :src="headerSrc" title="寄件完成" subtitle="黑西西收到你的地址了" :step="3"></forest-hero>
+
+      <main class="column">
+        <section class="panel sent">
+          <div class="mail-stage" :class="{ 'stage-play': playing }" :key="play_count">
+            <svg class="mail" viewBox="0 0 176 118" aria-hidden="true">
+              <g filter="url(#rough)"><rect x="4" y="6" width="168" height="106" rx="8" fill="#b98d55"/><path d="M8 12 88 66 168 12" fill="none" stroke="#f7ebd0" stroke-width="6" stroke-linejoin="round"/></g>
+              <g class="postmark" transform-origin="132 74"><g transform="translate(108 52)"><circle cx="21" cy="21" r="23" fill="none" stroke="#5b3420" stroke-width="2.5" stroke-dasharray="5 3"/><image href="./img/paw.png" x="6" y="7.5" width="30" height="27"/></g></g>
             </svg>
+            <button type="button" class="sent-badge" aria-label="再看一次寄信動畫" @click="play">
+              <svg viewBox="0 0 112 112" aria-hidden="true"><g filter="url(#rough)"><circle cx="56" cy="56" r="50" fill="#a5d98f"/><circle cx="56" cy="56" r="37" fill="#4f9a5f"/></g><path d="M38 57 51 70 76 43" fill="none" stroke="#fffdf6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
           </div>
-          <h2 class="text-3xl font-bold text-green-800 dark:text-green-200 mb-2">
-            資料已更新
-          </h2>
-          <p class="text-xl text-green-700 dark:text-green-300">
-            非常感謝 (´▽`ʃ♡ƪ)"
-          </p>
-        </div>
-      </div>
+          <h2>資料已更新</h2>
+          <p>非常感謝 (´▽`ʃ♡ƪ)"</p>
+        </section>
 
-      <!-- Thank You Message Card -->
-      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 fade-in" style="animation-delay: 0.1s;">
-        <pre class="text-emerald-900 dark:text-emerald-100 border-2 border-dashed border-emerald-700 dark:border-emerald-400 rounded-lg p-6 text-base whitespace-pre-wrap">{{thankyou}}</pre>
-      </div>
+        <section class="paper thanks" v-reveal>
+          <pre v-if="thankyou" class="loaded">{{thankyou}}</pre>
+          <div v-else class="skeleton" role="status" aria-label="訊息載入中"><span></span><span></span><span></span></div>
+        </section>
 
-      <!-- Return Button -->
-      <div class="fade-in text-center" style="animation-delay: 0.2s;">
-        <a 
-          href="index.html" 
-          class="inline-block py-3 px-8 bg-gradient-to-r from-emerald-700 to-lime-600 hover:from-emerald-800 hover:to-lime-700 text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105"
-        >
-          ← 返回首頁
-        </a>
-      </div>
+        <p class="center" v-reveal><a href="index.html" data-sweep class="cta">← 返回首頁</a></p>
+      </main>
+
+      <forest-foot :src="footSrc"></forest-foot>
     </div>
-    
-	<style>
-	@keyframes fadeIn {
-	  from {
-	    opacity: 0;
-	    transform: translateY(10px);
-	  }
-	  to {
-	    opacity: 1;
-	    transform: translateY(0);
-	  }
-	}
-	
-	.fade-in {
-	  animation: fadeIn 0.5s ease-out forwards;
-	}
-	</style>
 
-	<!-- Vue.js -->
+    <!-- Vue.js -->
     <script src="./js/vue.global.prod.js"></script>
-	<!-- Axios -->
+    <!-- Axios -->
     <script src="./js/axios.min.js"></script>
-  <!-- Mock Data (開發用) -->
-	<script src="./js/mock-data.js"></script>
-	<!-- API Manager -->
-	<script src="./js/api.js"></script>
-	<!-- Theme Manager -->
-	<script src="./js/theme.js"></script>
-  <!-- Dev Panel (開發用) -->
-	<script src="./js/dev-panel.js"></script>
-	<!-- Page Script -->
+    <!-- Mock Data (開發用) -->
+    <script src="./js/mock-data.js"></script>
+    <!-- API Manager -->
+    <script src="./js/api.js"></script>
+    <!-- Theme Manager -->
+    <script src="./js/theme.js"></script>
+    <!-- Forest UI: shared components, effects, page transition -->
+    <script src="./js/forest.js"></script>
+    <!-- Dev Panel (開發用) -->
+    <script src="./js/dev-panel.js"></script>
+    <!-- Page Script -->
     <script src="./js/result.js"></script>
   </body>
 </html>

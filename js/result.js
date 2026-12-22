@@ -1,10 +1,13 @@
-var app = Vue.createApp({
+var app = Forest.install(Vue.createApp({
   // Keep spaces between inline elements, as Vue 2 did (Vue 3 drops them by default)
   compilerOptions: { whitespace: 'preserve' },
   data() {
     return {
 		thankyou: "",
-		headerSrc: "https://ik.imagekit.io/ccblack/spring-festival/header.png"
+		headerSrc: "",
+		footSrc: "",
+		playing: false,
+		play_count: 0
     };
   },
   async beforeMount(){
@@ -12,18 +15,21 @@ var app = Vue.createApp({
 	  await this.loadMessages();
 	  await this.loadImagesFromConfig();
   },
+  mounted() {
+	Forest.ready.then(() => this.play());
+  },
   methods: {
+	play() {
+		// A new key recreates the stage, which restarts its CSS animations
+		this.play_count++;
+		this.playing = true;
+		clearTimeout(this.showerTimer);
+		this.showerTimer = setTimeout(() => Forest.shower(), 2300);
+	},
 	async loadImagesFromConfig() {
-		if (!window.apiManager) return;
-		try {
-			const res = await window.apiManager.getConfig();
-			if (res && res.status === 'ok' && res.config && res.config.images) {
-				const images = res.config.images;
-				this.headerSrc = (images.header && images.header.url) ? images.header.url : this.headerSrc;
-			}
-		} catch (err) {
-			console.error('Failed to load config images:', err);
-		}
+		const images = await Forest.images();
+		this.headerSrc = images.header;
+		this.footSrc = images.footer;
 	},
 	async loadMessages() {
 		if (!window.apiManager) {
@@ -40,5 +46,5 @@ var app = Vue.createApp({
 		}
     },
   },
-}).mount("#app");
+})).mount("#app");
 

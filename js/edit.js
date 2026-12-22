@@ -1,4 +1,4 @@
-var app = Vue.createApp({
+var app = Forest.install(Vue.createApp({
   // Keep spaces between inline elements, as Vue 2 did (Vue 3 drops them by default)
   compilerOptions: { whitespace: 'preserve' },
   data() {
@@ -15,7 +15,8 @@ var app = Vue.createApp({
 		send_done: false,
 		send_ok: false,
 		send_status: "",
-			headerSrc: "https://ik.imagekit.io/ccblack/spring-festival/header.png",
+			headerSrc: "",
+			footSrc: "",
 			errors: {
 				zone_id: "",
 				address: "",
@@ -34,7 +35,22 @@ var app = Vue.createApp({
 	  await this.loadImagesFromConfig();
 	  this.loadValidationRules();
   },
+  computed: {
+	missing() {
+		const items = [];
+		if (!this.address) items.push("地址");
+		if (!this.zone_id) items.push("郵遞區號");
+		if (!this.confirmed) items.push("勾選確認");
+		return items.length ? `還差：${items.join("、")}` : "";
+	}
+  },
   methods: {
+	checkAddress() {
+		if (this.address) this.errors.address = this.validateAddress(this.address);
+	},
+	checkZone() {
+		if (this.zone_id) this.errors.zone_id = this.validateZone(this.zone_id);
+	},
 	loadValidationRules() {
 		const rules = window.apiManager?.config?.validation;
 		if (!rules) return;
@@ -106,16 +122,9 @@ var app = Vue.createApp({
 		return true;
 	},
 	async loadImagesFromConfig() {
-		if (!window.apiManager) return;
-		try {
-			const res = await window.apiManager.getConfig();
-			if (res && res.status === 'ok' && res.config && res.config.images) {
-				const images = res.config.images;
-				this.headerSrc = (images.header && images.header.url) ? images.header.url : this.headerSrc;
-			}
-		} catch (err) {
-			console.error('Failed to load config images:', err);
-		}
+		const images = await Forest.images();
+		this.headerSrc = images.header;
+		this.footSrc = images.footer;
 	},
 	getLocalData() {
 		try {
@@ -239,7 +248,7 @@ var app = Vue.createApp({
 		window.open("https://www.post.gov.tw/post/internet/Postal/index.jsp?ID=208", "_blank");
 	},
 	gotoResult() {
-		location.href = "result.html";
+		Forest.go("result.html");
 	},
   },
-}).mount("#app");
+})).mount("#app");

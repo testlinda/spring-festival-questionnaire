@@ -7,12 +7,12 @@
    CSS Variables（CSS 變數）
    ============================================ */
 :root {
-  /* 主題色彩 - 大地色系 */
-  --color-primary: #92400e;        /* 深棕色 */
-  --color-primary-hover: #78350f;  /* 更深棕色 */
-  --color-primary-light: #fef3c7;  /* 淺黃棕色 */
-  --color-secondary: #78350f;      /* 深棕色 */
-  --color-accent: #d97706;         /* 琥珀色 */
+  /* 主題色彩 - 森林色系 */
+  --color-primary: #2f5d46;
+  --color-primary-hover: #24402f;
+  --color-primary-light: #d5e6cc;
+  --color-secondary: #24402f;
+  --color-accent: #e0a53c;
   
   /* 功能色彩 */
   --color-success: #065f46;        /* 深綠色 */
@@ -21,14 +21,14 @@
   --color-info: #1e40af;           /* 藍色 */
   
   /* 中性色彩（淺色模式）*/
-  --color-bg-primary: #ffffff;
-  --color-bg-secondary: #fefce8;   /* 淺黃色背景 */
-  --color-bg-tertiary: #fef9c3;    /* 更淺黃色背景 */
-  --color-text-primary: #1c1917;   /* 深灰棕色文字 */
-  --color-text-secondary: #78716c; /* 中灰棕色文字 */
-  --color-text-tertiary: #a8a29e;  /* 淺灰棕色文字 */
-  --color-border: #e7e5e4;         /* 灰棕色邊框 */
-  --color-border-hover: #d6d3d1;   /* hover 邊框 */
+  --color-bg-primary: #fffdf6;
+  --color-bg-secondary: #f6f2e6;
+  --color-bg-tertiary: #e4ecdc;
+  --color-text-primary: #1f2c24;
+  --color-text-secondary: #566859;
+  --color-text-tertiary: #7d8d7e;
+  --color-border: #d3decb;
+  --color-border-hover: #a8c3a0;
   
   /* 陰影 */
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
@@ -70,14 +70,14 @@
 
 /* 深色模式變數 */
 .dark {
-  --color-bg-primary: #1c1917;     /* 深棕灰色 */
-  --color-bg-secondary: #292524;   /* 中棕灰色 */
-  --color-bg-tertiary: #44403c;    /* 淺棕灰色 */
-  --color-text-primary: #fafaf9;   /* 淺灰白色 */
-  --color-text-secondary: #d6d3d1; /* 中灰色 */
-  --color-text-tertiary: #a8a29e;  /* 深灰色 */
-  --color-border: #44403c;         /* 棕灰色邊框 */
-  --color-border-hover: #57534e;   /* hover 邊框 */
+  --color-bg-primary: #14251d;
+  --color-bg-secondary: #1d3127;
+  --color-bg-tertiary: #2b4537;
+  --color-text-primary: #e8efe2;
+  --color-text-secondary: #a9bda9;
+  --color-text-tertiary: #879b88;
+  --color-border: #35503f;
+  --color-border-hover: #4f7f5e;
   
   /* 深色模式陰影更明顯 */
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);

@@ -19,23 +19,15 @@ class ThemeManager {
   init() {
     // Load saved theme preference
     const savedTheme = this.loadTheme();
-    const defaultTheme = 'dark'; // Default to dark when no preference is saved
+    const defaultTheme = 'light'; // Default to light when no preference is saved
     
     if (savedTheme) {
       // Use saved theme
       this.setTheme(savedTheme, false);
     } else {
-      // Use default dark theme when no saved preference exists
+      // Use default light theme when no saved preference exists
       this.setTheme(defaultTheme, false);
     }
-
-    // Listen for system theme changes
-    this.mediaQuery.addEventListener('change', (e) => {
-      // Auto switch only when no user preference
-      if (!this.loadTheme()) {
-        this.setTheme(e.matches ? 'dark' : 'light', false);
-      }
-    });
 
     console.log('✅ Theme Manager initialized successfully');
   }
@@ -89,11 +81,28 @@ class ThemeManager {
   }
 
   /**
-   * Toggle theme
+   * Toggle theme. The new theme spreads in a circle from the button when the
+   * browser supports view transitions; otherwise it switches at once.
+   * @param {HTMLElement} button - The clicked toggle button
    */
-  toggle() {
+  toggle(button) {
     const newTheme = this.getCurrentTheme() === 'dark' ? 'light' : 'dark';
-    this.setTheme(newTheme);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!button || !document.startViewTransition || reduced) {
+      this.setTheme(newTheme);
+      return;
+    }
+
+    const box = button.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(() => this.setTheme(newTheme)).ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 650, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' }
+      );
+    }).catch(() => { /* transition skipped; the theme is already applied */ });
   }
 
   /**
@@ -191,7 +200,7 @@ class ThemeManager {
       </svg>
     `;
 
-    button.addEventListener('click', () => this.toggle());
+    button.addEventListener('click', () => this.toggle(button));
 
     return button;
   }
@@ -207,7 +216,7 @@ class ThemeManager {
       // If button exists, bind click event
       existingButton.addEventListener('click', (e) => {
         e.preventDefault();
-        this.toggle();
+        this.toggle(existingButton);
       });
       // Initialize button state
       this.updateToggleButton();

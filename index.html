@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="黑西西🐻賀卡手帳" />
-    <meta name="theme-color" content="#ef4444" />
+    <meta name="theme-color" content="#cfe3d6" />
     
     <!-- Open Graph Tags for Social Media Preview -->
     <meta property="og:title" content="黑西西🐻賀卡手帳" />
@@ -24,222 +24,164 @@
     
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🌱</text></svg>" />
     <title>黑西西🐻賀卡地址收集</title>
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        darkMode: 'class',
-      }
-    </script>
-    
-    <!-- Custom Styles -->
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&display=swap" />
+
+    <!-- Styles -->
     <link rel="stylesheet" href="./css/styles.css" />
+    <link rel="stylesheet" href="./css/forest.css" />
+
+    <!-- Runs before first paint: saved theme, page transition cover, first-visit splash -->
+    <script>
+      (function (root) {
+        try {
+          if (localStorage.getItem('spring-festival-theme') === 'dark') root.classList.add('dark');
+          if (sessionStorage.getItem('forest-arriving')) root.classList.add('arriving');
+          else if (!sessionStorage.getItem('forest-splash')) root.classList.add('splash-on');
+          sessionStorage.setItem('forest-splash', '1');
+          sessionStorage.removeItem('forest-arriving');
+        } catch (error) { /* storage blocked: light theme, no transition */ }
+      })(document.documentElement);
+    </script>
   </head>
-  <body class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300" style="padding-bottom: var(--footer-height, 0px);">
-    <!-- Loading Overlay -->
-    <div id="loading-overlay" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
-      <div class="loading"></div>
+  <body class="forest">
+    <div id="splash" aria-hidden="true">
+      <svg viewBox="0 0 80 80"><path class="stem" d="M40 72C40 56 41 44 40 26" stroke="#cfe3c4" stroke-width="3.5" fill="none" stroke-linecap="round"/><path class="lf l1" d="M40 44C24 46 14 36 13 22 29 21 40 29 40 44Z" fill="#8cc58a"/><path class="lf l2" d="M40 34C41 19 51 11 66 11 66 27 55 36 40 34Z" fill="#e9cf8e"/></svg>
+      <p>走進森林</p>
     </div>
-    
-    <!-- Toast Container -->
-    <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2"></div>
-    
-    <!-- Theme Toggle Button -->
-    <button 
-      data-theme-toggle 
-      class="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-white dark:bg-gray-800 shadow-lg hover:shadow-xl border-2 border-gray-200 dark:border-gray-700 transition-all duration-300 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-green-500 hover:scale-110"
-      aria-label="切換深色模式"
-    >
-      <!-- Sun Icon (深色模式時顯示) -->
-      <svg data-theme-icon="sun" class="w-6 h-6 text-yellow-500 hidden" fill="currentColor" viewBox="0 0 20 20">
-        <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd" />
-      </svg>
-      
-      <!-- Moon Icon (淺色模式時顯示) -->
-      <svg data-theme-icon="moon" class="w-6 h-6 text-gray-700 dark:text-gray-300" fill="currentColor" viewBox="0 0 20 20">
-        <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
-      </svg>
+
+    <div id="toast-container" role="status" aria-live="polite"></div>
+
+    <button type="button" data-theme-toggle class="theme-toggle" aria-label="切換至深色模式">
+      <svg data-theme-icon="sun" class="hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd" /></svg>
+      <svg data-theme-icon="moon" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" /></svg>
     </button>
-    
-    <div class="container mx-auto px-4 py-8 max-w-2xl">
-      <!-- Admin Link -->
-      <div class="text-right mb-4">
-        <a href="admin.html" class="text-sm text-gray-500 hover:text-emerald-700 dark:text-gray-400 dark:hover:text-emerald-400 transition-colors">
-          ⚙️ 管理後台
-        </a>
-      </div>
-      
-    <div id="app" class="space-y-6">
-      <!-- Dynamic Images from Config (must be inside #app for Vue bindings) -->
-      <div id="header-image" class="w-full mb-6">
-        <img :src="headerSrc" alt="Header" class="w-full h-auto" />
-      </div>
-      <!-- Message Card -->
-      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 fade-in">
-        <h2 class="text-2xl font-bold text-emerald-800 dark:text-emerald-200 mb-4">
-          Dear Gentle Friends,
-        </h2>
-        <pre class="text-emerald-900 dark:text-emerald-100 border-2 border-dashed border-emerald-700 dark:border-emerald-400 rounded-lg p-6 text-base whitespace-pre-wrap">{{hello}}</pre>
-        <div id="main-image" class="w-full mb-6">
-          <img :src="mainSrc" alt="Main" class="w-full h-auto" />
-        </div>
-      </div>
 
-      <!-- Search Card -->
-      <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 fade-in" style="animation-delay: 0.1s;">
-        <h2 class="text-2xl font-bold text-emerald-800 dark:text-emerald-200 mb-4">
-          查詢之前填過的地址
-        </h2>
-        <div class="space-y-4">
-          <div>
-            <label for="input_username" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              你的名字
-            </label>
-            <input 
-              v-model="userName" 
-              id="input_username" 
-              type="text" 
-              placeholder="請輸入姓名" 
-              class="w-full px-4 py-3 border-2 border-emerald-200 dark:border-emerald-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:bg-gray-700 dark:text-white transition-all"
-            />
-            <p v-if="errors.name" class="mt-2 text-sm text-red-600 dark:text-red-300">{{ errors.name }}</p>
+    <a href="admin.html" class="admin-link">⚙️ 管理後台</a>
+
+    <div id="app" v-cloak>
+      <forest-hero :src="headerSrc" title="黑西西🐻賀卡手帳" subtitle="更新你的地址，讓賀卡準確送達" :step="search_done ? 2 : 1"></forest-hero>
+
+      <main class="column">
+        <!-- Letter -->
+        <section class="letter" :class="{ open: letter_open }">
+          <div class="paper-wrap">
+            <div class="paper-clip" id="letter-paper">
+              <div class="paper">
+                <h2>Dear Gentle Friends,</h2>
+                <pre v-if="hello" class="loaded">{{hello}}</pre>
+                <div v-else class="skeleton" role="status" aria-label="信件載入中"><span></span><span></span><span></span><span></span></div>
+                <a href="#search" class="jump" @click.prevent="gotoSearch">去填地址 ↓</a>
+                <div class="art-stage" ref="art">
+                  <img :src="mainSrc || null" alt="黑西西捧著貼有福字的蠟燭，坐在大片葉子前" class="paper-art" :class="{ up: art_loaded && art_seen }" @load="art_loaded = true" />
+                </div>
+              </div>
+            </div>
           </div>
-          <button 
-            @click="searchUser" 
-            id="btn_search" 
-            :disabled="!userName || search_loading"
-            class="w-full py-3 px-6 bg-emerald-700 hover:bg-emerald-800 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition-all duration-200"
-          >
-            <span v-if="!search_loading">🔍 搜尋</span>
-            <span v-else class="flex items-center justify-center">
-              <svg class="animate-spin h-5 w-5 mr-2" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-              資料讀取中...
-            </span>
+          <div class="flap" aria-hidden="true">
+            <svg viewBox="0 0 600 74" preserveAspectRatio="none"><path filter="url(#rough)" d="M4 1 596 1 316 67Q300 75 284 67Z" fill="#cfa870" stroke="#9c7340" stroke-width="2"/></svg>
+          </div>
+          <button type="button" class="pocket" aria-controls="letter-paper" :aria-expanded="letter_open" @click="letter_open = !letter_open">
+            <svg class="pocket-bg" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"><path filter="url(#rough)" d="M3 2 300 58 597 1 594 95Q300 101 6 96Z" fill="#b98d55"/><path filter="url(#rough)" d="M4 2 300 60 596 1" fill="none" stroke="#f3e3c0" stroke-width="5" stroke-linejoin="round"/><path v-if="!letter_open" d="M3 0H597V6L300 62 3 6Z" fill="#b98d55"/></svg>
+            <span class="pocket-label">{{ letter_open ? '收起信件' : '打開信件' }}</span>
           </button>
-        </div>
-      </div>
+          <svg class="seal" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="#e9cf8e"/><image href="./img/paw.png" x="6" y="7.5" width="30" height="27"/></svg>
+        </section>
 
-      <!-- Search Result Card -->
-      <div v-if="search_done" class="bg-gradient-to-br from-emerald-50 to-yellow-50 dark:from-gray-800 dark:to-gray-700 border-2 border-emerald-300 dark:border-emerald-600 rounded-xl shadow-lg p-6 fade-in">
-        <div class="mb-4">
-          <p class="text-gray-700 dark:text-gray-200 text-lg">
-            <span class="font-semibold">郵遞區號：</span>{{zone_id}}
-          </p>
-          <p class="text-gray-700 dark:text-gray-200 text-lg">
-            <span class="font-semibold">地址：</span>{{address}}
-          </p>
-          <p v-if="preventConfirm" class="text-sm text-red-700 dark:text-red-300 mt-2">
-            查無完整資料。
-          </p>
-        </div>
-        
-        <div class="space-y-3 mt-6">
-          <label v-if="!preventConfirm" class="flex items-center p-4 border-2 border-emerald-200 dark:border-emerald-700 rounded-lg cursor-pointer hover:bg-emerald-100 dark:hover:bg-gray-600 transition-all">
-            <input 
-              v-model="mdf" 
-              :value="false" 
-              type="radio" 
-              name="add" 
-              id="correct"
-              class="w-5 h-5 text-emerald-600 focus:ring-emerald-500"
-            />
-            <span class="ml-3 text-gray-700 dark:text-gray-200 font-medium">✓ 確認，我要送出</span>
-          </label>
-          
-          <label class="flex items-center p-4 border-2 border-emerald-200 dark:border-emerald-700 rounded-lg cursor-pointer hover:bg-emerald-100 dark:hover:bg-gray-600 transition-all">
-            <input 
-              v-model="mdf" 
-              :value="true" 
-              type="radio" 
-              name="add" 
-              id="wrong"
-              class="w-5 h-5 text-emerald-600 focus:ring-emerald-500"
-            />
-            <span class="ml-3 text-gray-700 dark:text-gray-200 font-medium">✏️ 我要新增/修改</span>
-          </label>
-        </div>
-      </div>
+        <!-- Search -->
+        <section class="panel" id="search" v-reveal>
+          <h2>查詢之前填過的地址</h2>
+          <p class="lead">輸入名字，看看森林郵局有沒有你的地址。</p>
+          <form @submit.prevent="searchUser" novalidate>
+            <div class="field">
+              <label for="input_username">你的名字</label>
+              <input
+                v-model="userName"
+                id="input_username"
+                class="input-lg"
+                type="text"
+                autocomplete="name"
+                enterkeyhint="search"
+                placeholder="請輸入姓名"
+                :disabled="search_loading || send_loading || send_lock"
+                :aria-invalid="!!errors.name"
+                aria-describedby="name-error"
+              />
+              <p v-if="errors.name" id="name-error" class="error">{{ errors.name }}</p>
+            </div>
+            <button id="btn_search" class="cta wide" :disabled="!userName || search_loading || send_loading || send_lock">
+              <template v-if="!search_loading">🔍 搜尋</template>
+              <template v-else><span class="leaf-spin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21C2 9 9 3 21 3 21 15 15 22 3 21Z" fill="#d6eec6"/><path d="M4 20 15 9" stroke="#477656" stroke-width="2" stroke-linecap="round"/></svg></span>資料讀取中...</template>
+            </button>
+          </form>
+        </section>
 
-      <!-- Action Button -->
-      <div v-if="search_done" class="fade-in">
-        <button 
-          @click="gotoNext" 
-          id="btn_confirm" 
-          :disabled="mdf === null || send_loading || send_lock"
-          class="w-full py-4 px-6 bg-gradient-to-r from-emerald-700 to-lime-600 hover:from-emerald-800 hover:to-lime-700 disabled:from-gray-300 disabled:to-gray-400 disabled:cursor-not-allowed text-white font-bold text-lg rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105"
-        >
-          <span v-if="!send_loading">下一步 →</span>
-          <span v-else class="flex items-center justify-center">
-            <svg class="animate-spin h-5 w-5 mr-2" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
-            資料送出中...
-          </span>
-        </button>
-      </div>
+        <!-- Search result -->
+        <transition name="pop">
+          <section v-if="search_done" class="panel" id="search-result">
+            <template v-if="!preventConfirm">
+              <h2 ref="resultTitle" tabindex="-1">找到你的地址了！</h2>
+              <p class="lead">賀卡會寄到這裡，請看看是否正確。</p>
+              <post-card :name="searchedName" :zone="zone_id" :address="address"></post-card>
+              <fieldset class="choices">
+                <legend class="sr-only">地址是否正確</legend>
+                <label class="choice">
+                  <input v-model="mdf" :value="false" type="radio" name="add" id="correct" :disabled="send_loading || send_lock" />
+                  <span><b>✓ 確認，我要送出</b><small>地址沒有變</small></span>
+                </label>
+                <label class="choice">
+                  <input v-model="mdf" :value="true" type="radio" name="add" id="wrong" :disabled="send_loading || send_lock" />
+                  <span><b>✏️ 我要修改</b><small>搬家了，或內容有誤</small></span>
+                </label>
+              </fieldset>
+            </template>
+            <template v-else>
+              <h2 ref="resultTitle" tabindex="-1">還沒有你的完整地址</h2>
+              <p class="lead" style="margin-bottom: 0">請確認名字是否正確；第一次填寫的話，下一步就能新增地址。</p>
+            </template>
+          </section>
+        </transition>
 
-      <!-- Status Message -->
-      <div v-if="send_done" class="rounded-lg p-4 fade-in" :class="send_ok ? 'bg-green-100 dark:bg-green-900 border-2 border-green-400' : 'bg-red-100 dark:bg-red-900 border-2 border-red-400'">
-        <p v-if="send_ok" class="text-green-800 dark:text-green-200 font-semibold text-center">
-          ✓ 成功送出
+        <div v-if="search_done">
+          <button
+            type="button"
+            @click="gotoNext"
+            id="btn_confirm"
+            :disabled="mdf === null || send_loading || send_lock"
+            class="cta wide big"
+          >
+            <template v-if="!send_loading">{{ nextLabel }}</template>
+            <template v-else><span class="leaf-spin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21C2 9 9 3 21 3 21 15 15 22 3 21Z" fill="#d6eec6"/><path d="M4 20 15 9" stroke="#477656" stroke-width="2" stroke-linecap="round"/></svg></span>資料送出中...</template>
+          </button>
+          <p class="missing">{{ mdf === null ? '請先選擇上面其中一項' : '' }}</p>
+        </div>
+
+        <!-- Status -->
+        <p v-if="send_done" class="notice" :class="{ bad: !send_ok }" role="status">
+          {{ send_ok ? '✓ 成功送出' : '✗ 送出失敗：' + send_status }}
         </p>
-        <p v-else class="text-red-800 dark:text-red-200 font-semibold text-center">
-          ✗ 送出失敗：{{send_status}}
-        </p>
-      </div>
+      </main>
 
-      <!-- Footer Background (固定底部背景，Vue 綁定圖片 URL) -->
-      <div id="footer-bg" class="footer-bg" :style="{ backgroundImage: 'url(' + footSrc + ')' }"></div>
+      <forest-foot :src="footSrc"></forest-foot>
     </div>
-	
-	<style>
-	@keyframes fadeIn {
-	  from {
-	    opacity: 0;
-	    transform: translateY(10px);
-	  }
-	  to {
-	    opacity: 1;
-	    transform: translateY(0);
-	  }
-	}
-	
-	.fade-in {
-	  animation: fadeIn 0.5s ease-out forwards;
-	}
-	
-  .footer-bg {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: var(--footer-height, 0px);
-    background-repeat: no-repeat;
-    background-position: bottom center;
-    background-size: 100% auto;
-    pointer-events: none;
-    z-index: -1;
-  }
-	</style>
 
-	<!-- Vue.js -->
+    <!-- Vue.js -->
     <script src="./js/vue.global.prod.js"></script>
-	<!-- Axios -->
+    <!-- Axios -->
     <script src="./js/axios.min.js"></script>
-	<!-- Mock Data (開發用) -->
-	<script src="./js/mock-data.js"></script>
-	<!-- API Manager -->
-	<script src="./js/api.js"></script>
-	<!-- Theme Manager -->
-	<script src="./js/theme.js"></script>
-	<!-- Dev Panel (開發用) -->
-	<script src="./js/dev-panel.js"></script>
-	<!-- Page Script -->
+    <!-- Mock Data (開發用) -->
+    <script src="./js/mock-data.js"></script>
+    <!-- API Manager -->
+    <script src="./js/api.js"></script>
+    <!-- Theme Manager -->
+    <script src="./js/theme.js"></script>
+    <!-- Forest UI: shared components, effects, page transition -->
+    <script src="./js/forest.js"></script>
+    <!-- Dev Panel (開發用) -->
+    <script src="./js/dev-panel.js"></script>
+    <!-- Page Script -->
     <script src="./js/index.js"></script>
   </body>
 </html>

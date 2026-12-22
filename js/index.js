@@ -1,4 +1,4 @@
-var app = Vue.createApp({
+var app = Forest.install(Vue.createApp({
   // Keep spaces between inline elements, as Vue 2 did (Vue 3 drops them by default)
   compilerOptions: { whitespace: 'preserve' },
   data() {
@@ -26,10 +26,13 @@ var app = Vue.createApp({
 				address: { minLength: 5, maxLength: 200, required: true }
 			},
 		// Images from config
-		headerSrc: "https://ik.imagekit.io/ccblack/spring-festival/header.png",
-		mainSrc: "https://ik.imagekit.io/ccblack/spring-festival/main.png",
-		footSrc: "https://ik.imagekit.io/ccblack/spring-festival/foot.png",
-		footerRatio: null,
+		headerSrc: "",
+		mainSrc: "",
+		footSrc: "",
+		letter_open: false,
+		art_loaded: false,
+		art_seen: false, // the bear jumps out once the envelope opening is on screen
+		searchedName: "",
 		search_status: 'ok',
 		preventConfirm: false
     };
@@ -41,10 +44,26 @@ var app = Vue.createApp({
 	  this.loadValidationRules();
   },
 	mounted() {
-		this.$nextTick(() => {
-			this.setupFooterSync();
-			this.loadFooterDimensions();
-		});
+		Forest.ready.then(() => { this.letter_open = true; });
+		this.watchArt();
+	},
+	computed: {
+		nextLabel() {
+			if (this.mdf === false) return "確認送出 →";
+			return this.preventConfirm ? "新增地址 →" : "下一步 →";
+		}
+	},
+	watch: {
+		// The result belongs to the searched name: drop it once the name changes,
+		// otherwise one person's address could be sent under another name.
+		userName(name) {
+			this.errors.name = "";
+			if (this.search_done && name.trim() !== this.searchedName) {
+				this.search_done = false;
+				this.send_done = false;
+				this.mdf = null;
+			}
+		}
 	},
   methods: {
 
@@ -144,77 +163,32 @@ var app = Vue.createApp({
 		}
     },
 	async loadImagesFromConfig() {
-		if (!window.apiManager) return;
-		try {
-			const res = await window.apiManager.getConfig();
-			if (res && res.status === 'ok' && res.config && res.config.images) {
-				const images = res.config.images;
-				this.headerSrc = (images.header && images.header.url) ? images.header.url : this.headerSrc;
-				this.mainSrc = (images.main && images.main.url) ? images.main.url : this.mainSrc;
-				this.footSrc = (images.footer && images.footer.url) ? images.footer.url : this.footSrc;
-				console.log(`Loaded images: header=${this.headerSrc}, main=${this.mainSrc}, foot=${this.footSrc}`);
-				// Recalculate footer height after image sources potentially changed
-				this.loadFooterDimensions();
-			}
-		} catch (err) {
-			console.error('載入配置圖片失敗:', err);
-		}
+		const images = await Forest.images();
+		this.headerSrc = images.header;
+		this.mainSrc = images.main;
+		this.footSrc = images.footer;
 	},
-		setupFooterSync() {
-			const apply = this.applyFooterHeight.bind(this);
-			window.addEventListener('resize', this.debounce(apply, 100));
-			// Fallback initial application
-			setTimeout(apply, 200);
-		},
-		applyFooterHeight() {
-			// Use footer image ratio if available; fallback to header height
-			let heightPx = 0;
-			if (this.footerRatio && this.footerRatio > 0) {
-				const vw = window.innerWidth || document.documentElement.clientWidth || 0;
-				heightPx = Math.round(vw * this.footerRatio);
-				const maxH = Math.round((window.innerHeight || 0) * 0.5);
-				if (maxH > 0) {
-					heightPx = Math.min(heightPx, maxH);
-				}
-				const minH = 80;
-				heightPx = Math.max(heightPx, minH);
-			} else {
-				const headerImg = document.querySelector('#header-image img');
-				if (headerImg) {
-					heightPx = Math.round(headerImg.getBoundingClientRect().height || 0);
-				}
-			}
-			document.documentElement.style.setProperty('--footer-height', heightPx + 'px');
-		},
-		loadFooterDimensions() {
-			if (!this.footSrc) return;
-			const img = new Image();
-			img.onload = () => {
-				if (img.naturalWidth > 0) {
-					this.footerRatio = img.naturalHeight / img.naturalWidth;
-				}
-				this.applyFooterHeight();
-			};
-			img.onerror = () => {
-				this.applyFooterHeight();
-			};
-			img.src = this.footSrc;
-		},
-		debounce(fn, wait) {
-			let t;
-			return (...args) => {
-				clearTimeout(t);
-				t = setTimeout(() => fn(...args), wait);
-			};
-		},
-		triggerFooterRecalc() {
-			this.$nextTick(() => setTimeout(() => this.applyFooterHeight(), 50));
-		},
-		scrollToBottom() {
-			const target = document.documentElement || document.body;
-			const top = target.scrollHeight;
-			window.scrollTo({ top, behavior: 'smooth' });
-		},
+	watchArt() {
+		if (!('IntersectionObserver' in window)) {
+			this.art_seen = true;
+			return;
+		}
+		// A closed letter clips the stage to nothing, so reopening it replays the jump
+		new IntersectionObserver(([entry]) => {
+			if (entry.intersectionRatio >= .5 && this.letter_open) this.art_seen = true;
+			else if (!this.letter_open) this.art_seen = false;
+		}, { threshold: [0, .5] }).observe(this.$refs.art);
+	},
+	gotoSearch() {
+		document.getElementById('search').scrollIntoView({ behavior: Forest.reduced ? 'auto' : 'smooth', block: 'center' });
+		document.getElementById('input_username').focus({ preventScroll: true });
+	},
+	showResult() {
+		const title = this.$refs.resultTitle;
+		if (!title) return;
+		title.focus({ preventScroll: true });
+		document.getElementById('search-result').scrollIntoView({ behavior: Forest.reduced ? 'auto' : 'smooth', block: 'start' });
+	},
     async searchUser() {
 		if (this.search_loading) {
 			return;
@@ -225,6 +199,7 @@ var app = Vue.createApp({
 		
 		this.search_loading = true;
 		this.search_done = false;
+		this.send_done = false;
 		this.mdf = null;
 		
 		try {
@@ -236,8 +211,9 @@ var app = Vue.createApp({
 			this.preventConfirm = !isOk;
 			// Force user to新增/修改 when not ok
 			this.mdf = isOk ? null : true;
+			this.searchedName = this.userName;
 			this.search_done = true;
-			this.$nextTick(() => this.scrollToBottom());
+			this.$nextTick(() => this.showResult());
 		} catch (error) {
 			console.error('Search failed:', error);
 			if (window.apiManager) {
@@ -314,10 +290,10 @@ var app = Vue.createApp({
     },
 	gotoEdit() {
 		this.storeLocalData();
-		location.href = "edit.html";
+		Forest.go("edit.html");
 	},
 	gotoResult() {
-		location.href = "result.html";
+		Forest.go("result.html");
 	},
 	gotoNext() {
 		if (!this.preventConfirm && this.mdf === false) {
@@ -327,4 +303,4 @@ var app = Vue.createApp({
 		}
 	}
   },
-}).mount("#app");
+})).mount("#app");

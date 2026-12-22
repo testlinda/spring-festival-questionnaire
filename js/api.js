@@ -440,7 +440,7 @@ class SpringFestivalAPI {
    * Upload image to ImageKit
    */
   async uploadImage(imageBase64, type, password, title = '', description = '') {
-    return this.request('uploadImage', {}, {
+    const result = await this.request('uploadImage', {}, {
       image: imageBase64,
       type,
       password,
@@ -449,6 +449,9 @@ class SpringFestivalAPI {
     }, {
       timeout: 30000  // Extended timeout for image upload
     });
+    // The image URL changes on every upload: drop the cached one
+    this.clearConfigCache();
+    return result;
   }
 
   /**
