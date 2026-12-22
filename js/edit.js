@@ -1,5 +1,6 @@
-var app = new Vue({
-  el: "#app",
+var app = Vue.createApp({
+  // Keep spaces between inline elements, as Vue 2 did (Vue 3 drops them by default)
+  compilerOptions: { whitespace: 'preserve' },
   data() {
     return {
 		userName: "",
@@ -241,4 +242,4 @@ var app = new Vue({
 		location.href = "result.html";
 	},
   },
-});
+}).mount("#app");

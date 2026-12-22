@@ -1,5 +1,6 @@
-var app = new Vue({
-  el: "#app",
+var app = Vue.createApp({
+  // Keep spaces between inline elements, as Vue 2 did (Vue 3 drops them by default)
+  compilerOptions: { whitespace: 'preserve' },
   data() {
     return {
 		thankyou: "",
@@ -39,5 +40,5 @@ var app = new Vue({
 		}
     },
   },
-});
+}).mount("#app");
 

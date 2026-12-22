@@ -3,9 +3,10 @@
  * Admin dashboard - Image management, message management, configuration management
  */
 
-const app = new Vue({
-  el: '#app',
-  data: {
+const app = Vue.createApp({
+  // Keep spaces between inline elements, as Vue 2 did (Vue 3 drops them by default)
+  compilerOptions: { whitespace: 'preserve' },
+  data: () => ({
     // Auth
     isAdmin: false,
     checkingAuth: true,
@@ -49,7 +50,7 @@ const app = new Vue({
 
     // Upload
     uploadProgress: null
-  },
+  }),
   
   async mounted() {
     console.log('Admin panel initializing...');
@@ -586,7 +587,7 @@ const app = new Vue({
       await window.addressCardExport.printCards(`address-cards-${date}`);
     }
   }
-});
+}).mount('#app');
 
 // Listen for API events
 window.addEventListener('api-loading', (e) => {
