@@ -13,7 +13,7 @@ const app = Vue.createApp({
     userEmail: '',
     
     // Tab
-    activeTab: 'mainpage',
+    activeTab: 'addresses',
     
     // Config
     config: {
@@ -35,6 +35,7 @@ const app = Vue.createApp({
     
     // Addresses
     addresses: [],
+    addressesLoaded: false,  // loaded only on request, to keep Apps Script calls low
     sortBy: null,  // 'name', 'zone_id', 'last_update'
     sortOrder: 'asc',  // 'asc' or 'desc'
 
@@ -166,9 +167,6 @@ const app = Vue.createApp({
 
   watch: {
     activeTab(newTab) {
-      if ((newTab === 'addresses' || newTab === 'export') && this.addresses.length === 0) {
-        this.loadAddresses();
-      }
       document.body.classList.toggle('print-address-cards', newTab === 'export');
       if (newTab === 'export') {
         this.checkCardOverflow();
@@ -377,7 +375,8 @@ const app = Vue.createApp({
           }
           // Backend rows have no id; _uid is stable until the next reload.
           this.addresses = this.addresses.map((addr, i) => ({ ...addr, _uid: i + 1 }));
-          this.selectAllCompleteAddresses();
+          this.addressesLoaded = true;
+          this.restoreAddressSelection();
           console.log('Address list loaded:', this.addresses.length);
         }
       } catch (error) {
@@ -543,10 +542,40 @@ const app = Vue.createApp({
       this.selectedUids = this.addresses
         .filter(addr => !this.isIncompleteAddress(addr))
         .map(addr => addr._uid);
+      this.saveAddressSelection();
     },
 
     deselectAllAddresses() {
       this.selectedUids = [];
+      this.saveAddressSelection();
+    },
+
+    /**
+     * Applies the remembered choices. Rows without one get the default, so people
+     * who fill in their address later are selected.
+     */
+    restoreAddressSelection() {
+      const { getSelectionKeys, loadSelectionChanges } = window.addressCardExport;
+      const keys = getSelectionKeys(this.addresses);
+      const changes = loadSelectionChanges();
+      this.selectedUids = this.addresses
+        .filter((addr, i) => changes.has(keys[i]) ? changes.get(keys[i]) : !this.isIncompleteAddress(addr))
+        .map(addr => addr._uid);
+    },
+
+    saveAddressSelection() {
+      const { getSelectionKeys, saveSelectionChanges } = window.addressCardExport;
+      const keys = getSelectionKeys(this.addresses);
+      const changes = new Map();
+      this.addresses.forEach((addr, i) => {
+        const checked = this.selectedUids.includes(addr._uid);
+        if (checked === this.isIncompleteAddress(addr)) {
+          changes.set(keys[i], checked);
+        }
+      });
+      if (!saveSelectionChanges(changes)) {
+        this.showToast('勾選無法儲存在此瀏覽器', 'warning');
+      }
     },
 
     toggleAddressSelection(uid) {
@@ -556,6 +585,7 @@ const app = Vue.createApp({
       } else {
         this.selectedUids.push(uid);
       }
+      this.saveAddressSelection();
     },
 
     async handleFontFile(event, role) {

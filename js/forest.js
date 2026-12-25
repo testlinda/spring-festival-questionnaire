@@ -364,6 +364,7 @@
 
   const ForestHero = {
     props: { title: String, subtitle: String, step: Number },
+    emits: ['title-click'],
     data: () => ({
       trees: TREES,
       puzzled: null, // where the question mark is while the bear stands puzzled
@@ -400,7 +401,7 @@
     },
     template: `
       <header class="hero">
-        <h1>{{ title }}</h1>
+        <h1 @click="$emit('title-click')">{{ title }}</h1>
         <p class="hero-sub">{{ subtitle }}</p>
         <div class="landscape">
           <div class="scene">

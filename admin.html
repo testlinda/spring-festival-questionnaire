@@ -64,6 +64,7 @@
     
     <!-- Header -->
     <header class="mb-8">
+      <p class="mb-4"><a href="index.html" class="text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-300">← 回賀卡主頁</a></p>
       <div class="flex items-center justify-between mb-4">
         <div>
           <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
@@ -73,14 +74,14 @@
             圖片管理、訊息管理、系統配置
           </p>
         </div>
-        <div v-if="isAdmin" class="text-right">
+        <div v-cloak v-if="isAdmin" class="text-right">
           <p class="text-sm text-gray-600 dark:text-gray-400">登入身份</p>
           <p class="font-semibold text-emerald-700 dark:text-emerald-300">{{ userEmail }}</p>
         </div>
       </div>
       
       <!-- Auth Status -->
-      <div v-if="!isAdmin && !checkingAuth" class="bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-400 p-4 rounded">
+      <div v-cloak v-if="!isAdmin && !checkingAuth" class="bg-yellow-50 dark:bg-yellow-900/20 border-l-4 border-yellow-400 p-4 rounded">
         <div class="flex">
           <div class="flex-shrink-0">
             <svg class="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
@@ -96,17 +97,12 @@
       </div>
     </header>
 
+    <p v-if="checkingAuth" class="text-gray-500 dark:text-gray-400">正在確認登入狀態…</p>
+
     <!-- Tab Navigation -->
-    <div v-if="isAdmin" class="mb-6">
+    <div v-cloak v-if="isAdmin" class="mb-6">
       <div class="border-b border-gray-200 dark:border-gray-700">
         <nav class="-mb-px flex space-x-8">
-          <button 
-            @click="activeTab = 'mainpage'"
-            :class="activeTab === 'mainpage' ? 'border-emerald-700 text-emerald-700 dark:text-emerald-300' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'"
-            class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors"
-          >
-            🐻 首頁
-          </button>
           <button 
             @click="activeTab = 'messages'"
             :class="activeTab === 'messages' ? 'border-emerald-700 text-emerald-700 dark:text-emerald-300' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'"
@@ -140,7 +136,7 @@
     </div>
 
     <!-- Tab Content -->
-    <div v-if="isAdmin" id="admin-tabs">
+    <div v-cloak v-if="isAdmin" id="admin-tabs">
       <!-- Messages Tab -->
       <div v-show="activeTab === 'messages'" class="space-y-6">
         <div class="card">
@@ -226,7 +222,7 @@
                 </tr>
                 <tr v-if="sortedAddresses.length === 0">
                   <td colspan="5" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
-                    暫無資料
+                    {{ addressesLoaded ? '暫無資料' : '尚未載入，請按「🔄 載入」' }}
                   </td>
                 </tr>
               </tbody>
@@ -407,10 +403,10 @@
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <h2 class="text-2xl font-bold text-gray-900 dark:text-white">📮 選擇地址</h2>
               <div class="flex gap-2">
-                <button @click="selectAllCompleteAddresses" class="btn bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-900 dark:text-emerald-200 dark:hover:bg-emerald-800 text-sm border border-emerald-200 dark:border-emerald-700">
+                <button @click="selectAllCompleteAddresses" :disabled="addresses.length === 0" class="btn bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-900 dark:text-emerald-200 dark:hover:bg-emerald-800 text-sm border border-emerald-200 dark:border-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed">
                   全選完整資料
                 </button>
-                <button @click="deselectAllAddresses" class="btn bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600 text-sm border border-gray-200 dark:border-gray-600">
+                <button @click="deselectAllAddresses" :disabled="addresses.length === 0" class="btn bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600 text-sm border border-gray-200 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed">
                   全部取消
                 </button>
                 <button @click="loadAddresses" class="btn bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-900 dark:text-emerald-200 dark:hover:bg-emerald-800 text-sm border border-emerald-200 dark:border-emerald-700">
@@ -420,6 +416,7 @@
             </div>
             <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
               已選 {{ selectedCards.length }} 張，共 {{ cardPages.length }} 頁。順序與「地址清單」分頁的排序相同。
+              勾選會記在這台電腦的瀏覽器裡，之後新增的完整資料會自動勾選。
             </p>
             <div class="max-h-96 overflow-y-auto divide-y divide-gray-200 dark:divide-gray-700 border border-gray-200 dark:border-gray-700 rounded">
               <label v-for="addr in sortedAddresses" :key="addr._uid" class="flex items-start gap-3 p-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800">
@@ -432,7 +429,7 @@
                   <div class="text-gray-600 dark:text-gray-400">{{ addr.zone_id || '-' }} {{ addr.address || '-' }}</div>
                 </div>
               </label>
-              <p v-if="sortedAddresses.length === 0" class="p-6 text-center text-gray-500 dark:text-gray-400">暫無資料</p>
+              <p v-if="sortedAddresses.length === 0" class="p-6 text-center text-gray-500 dark:text-gray-400">{{ addressesLoaded ? '暫無資料' : '尚未載入，請按「🔄 載入」' }}</p>
             </div>
           </div>
 
@@ -478,7 +475,7 @@
               🖨️ 列印地址卡
             </button>
             <p v-if="!fontsReady" class="mt-2 text-sm text-red-600 dark:text-red-400">請先選擇字型檔（寄件者與收件者各一支）。</p>
-            <p v-else-if="selectedCards.length === 0" class="mt-2 text-sm text-red-600 dark:text-red-400">請先勾選地址。</p>
+            <p v-else-if="selectedCards.length === 0" class="mt-2 text-sm text-red-600 dark:text-red-400">{{ addressesLoaded ? '請先勾選地址。' : '請先載入地址。' }}</p>
             <p v-if="overflowingUids.length > 0" class="mt-2 text-sm text-red-600 dark:text-red-400">
               ⚠️ 有 {{ overflowingUids.length }} 張卡片文字超出範圍，會被裁掉（預覽中以紅框標示）。
             </p>

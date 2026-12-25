@@ -389,6 +389,11 @@ body {
   display: none !important;
 }
 
+/* Template parts that make no sense until Vue has started */
+[v-cloak] {
+  display: none !important;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

@@ -30,6 +30,10 @@
   const SENDER_STORAGE_KEY = 'spring-festival-card-sender';
   const EMPTY_SENDER = { name: '', address: '', phone: '' };
 
+  // Rows whose checkbox differs from the default (complete rows checked, others
+  // not). Only names are stored, and only in this browser.
+  const SELECTION_STORAGE_KEY = 'spring-festival-card-selection';
+
   // Must match the grid rows in css/print-cards.css.
   const CARDS_PER_PAGE = {
     'standard': 10,
@@ -158,6 +162,44 @@
     }
   }
 
+  /**
+   * One key per address, in list order. Backend rows have no id and names can
+   * repeat, so the key is the name plus its occurrence: "1:Amy", "2:Amy".
+   */
+  function getSelectionKeys(addresses) {
+    const seen = new Map();
+    return addresses.map(({ name }) => {
+      const count = (seen.get(name) || 0) + 1;
+      seen.set(name, count);
+      return `${count}:${name}`;
+    });
+  }
+
+  /**
+   * Returns a Map of selection key -> checked, for rows that differ from the default.
+   */
+  function loadSelectionChanges() {
+    try {
+      return new Map(Object.entries(JSON.parse(localStorage.getItem(SELECTION_STORAGE_KEY) || '{}')));
+    } catch (error) {
+      console.error('Selection load failed:', error.name);
+      return new Map();
+    }
+  }
+
+  /**
+   * Returns false when localStorage is unavailable (private mode, quota).
+   */
+  function saveSelectionChanges(changes) {
+    try {
+      localStorage.setItem(SELECTION_STORAGE_KEY, JSON.stringify(Object.fromEntries(changes)));
+      return true;
+    } catch (error) {
+      console.error('Selection save failed:', error.name);
+      return false;
+    }
+  }
+
   function chunk(list, size) {
     const pages = [];
     for (let i = 0; i < list.length; i += size) {
@@ -212,6 +254,9 @@
     withSuffix,
     loadSender,
     saveSender,
+    getSelectionKeys,
+    loadSelectionChanges,
+    saveSelectionChanges,
     chunk,
     findOverflowingCards,
     printCards

@@ -1,3 +1,7 @@
+// Hidden entrance: this many clicks on the title, each within the pause, open the admin page.
+const ADMIN_CLICKS = 5;
+const ADMIN_CLICK_PAUSE = 2000; // ms
+
 var app = Forest.install(Vue.createApp({
   // Keep spaces between inline elements, as Vue 2 did (Vue 3 drops them by default)
   compilerOptions: { whitespace: 'preserve' },
@@ -65,6 +69,17 @@ var app = Forest.install(Vue.createApp({
 		}
 	},
   methods: {
+
+	countTitleClick() {
+		clearTimeout(this.titleClickTimer);
+		this.titleClicks = (this.titleClicks || 0) + 1;
+		if (this.titleClicks >= ADMIN_CLICKS) {
+			this.titleClicks = 0;
+			location.href = "admin.html";
+			return;
+		}
+		this.titleClickTimer = setTimeout(() => { this.titleClicks = 0; }, ADMIN_CLICK_PAUSE);
+	},
 
 	loadValidationRules() {
 		const rules = window.apiManager?.config?.validation;

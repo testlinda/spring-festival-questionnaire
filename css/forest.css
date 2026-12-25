@@ -90,18 +90,6 @@ body.forest {
 }
 
 /* ---------- top controls ---------- */
-.admin-link {
-  position: absolute;
-  z-index: 5;
-  top: 16px;
-  left: 16px;
-  padding: 8px 4px;
-  font-size: 13px;
-  color: var(--muted);
-  text-decoration: none;
-}
-.admin-link:hover { color: var(--accent); text-decoration: underline; }
-
 .theme-toggle {
   position: fixed;
   z-index: 40;
@@ -130,6 +118,10 @@ body.forest {
 /* ---------- hero ---------- */
 .hero { position: relative; padding-top: 34px; text-align: center; }
 .hero h1 {
+  /* Clicked repeatedly to open the admin page (js/index.js): no text selection or zoom. */
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
   position: relative;
   z-index: 2;
   margin: 0;
