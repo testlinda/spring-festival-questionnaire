@@ -177,7 +177,7 @@ var app = Forest.install(Vue.createApp({
 			this.send_status = "error";
 			this.send_ok = false;
 			if (window.apiManager) {
-				window.apiManager.showToast('送出失敗，請稍後再試', 'error');
+				window.apiManager.showToast('登記失敗，請稍後再試', 'error');
 			}
 		} finally {
 			// Only re-enable on failure; remain locked/loading on success until navigation

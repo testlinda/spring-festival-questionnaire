@@ -494,25 +494,26 @@ html:not(.dark) .moon-disc { transform: translateY(70%); }
 /* ---------- result ---------- */
 .sent { overflow: hidden; text-align: center; }
 .sent h2 { font-size: 27px; }
-.mail-stage { position: relative; height: 178px; }
+/* Clipped at the bottom only, so the envelope disappears behind the counter */
+.mail-stage { position: relative; height: 180px; margin-bottom: 14px; clip-path: inset(-60px -300px 0); }
 .mail-stage > * { position: absolute; left: 50%; }
 .mail { top: 30px; width: 176px; margin-left: -88px; overflow: visible; }
+.counter { bottom: 0; width: 240px; margin-left: -120px; }
 .postmark { transform-origin: 132px 62px; }
 .sent-badge { top: 34px; width: 112px; height: 112px; margin-left: -56px; padding: 0; border: 0; background: none; cursor: pointer; }
 .sent-badge svg { display: block; width: 100%; overflow: visible; }
-.stage-play .mail { animation: mail-fly 2.7s both; }
+.stage-play .mail { animation: mail-store 2.7s both; }
 .stage-play .postmark { animation: thump .45s .75s both cubic-bezier(.5, 0, .9, .5); }
 .stage-play .sent-badge { animation: bloom .7s 2.45s both var(--spring); }
 .mail-stage:not(.stage-play) .mail { visibility: hidden; }
-@keyframes mail-fly {
-  0% { opacity: 0; transform: translateY(60px) scale(.7); }
+@keyframes mail-store {
+  0% { opacity: 0; transform: translateY(-50px) scale(.8); }
   18% { opacity: 1; transform: none; }
   42% { transform: none; }
   45% { transform: translateY(5px) scale(.97); }
-  50%, 58% { transform: none; }
-  68% { transform: translate(-46px, 12px) rotate(-9deg); }
-  92% { opacity: 1; }
-  100% { opacity: 0; transform: translate(420px, -150px) rotate(18deg) scale(.55); }
+  50%, 62% { transform: none; }
+  69% { transform: translateY(-12px); }
+  90%, 100% { opacity: 1; transform: translateY(154px); }
 }
 @keyframes thump { from { opacity: 0; transform: scale(3) rotate(-30deg); } to { opacity: 1; transform: none; } }
 @keyframes bloom { from { opacity: 0; transform: scale(0) rotate(-40deg); } }

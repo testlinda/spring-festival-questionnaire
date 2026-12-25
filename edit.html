@@ -36,7 +36,7 @@
     </button>
 
     <div id="app" v-cloak>
-      <forest-hero title="修改資料" subtitle="寫下賀卡要前往的地方" :step="2"></forest-hero>
+      <forest-hero title="填寫地址" subtitle="寫下賀卡要前往的地方" :step="2"></forest-hero>
 
       <main class="column">
         <p class="back-row"><a href="index.html" data-sweep>← 回首頁重新查詢</a></p>
@@ -95,7 +95,7 @@
 
           <section class="panel" v-reveal>
             <h2>請確認資料</h2>
-            <p class="lead">明信片會跟著你填的內容更新。</p>
+            <p class="lead">賀卡上的地址會跟著你填的內容更新。</p>
             <post-card :name="userName" :zone="zone_id" :address="address"></post-card>
             <label class="check">
               <input v-model="confirmed" type="checkbox" id="cb_doublecheck" />
@@ -108,15 +108,15 @@
             :disabled="!confirmed || !zone_id || !address || send_loading || send_lock"
             class="cta wide big"
           >
-            <template v-if="!send_loading">確認送出 →</template>
-            <template v-else><span class="leaf-spin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21C2 9 9 3 21 3 21 15 15 22 3 21Z" fill="#d6eec6"/><path d="M4 20 15 9" stroke="#477656" stroke-width="2" stroke-linecap="round"/></svg></span>資料送出中...</template>
+            <template v-if="!send_loading">確認登記 →</template>
+            <template v-else><span class="leaf-spin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21C2 9 9 3 21 3 21 15 15 22 3 21Z" fill="#d6eec6"/><path d="M4 20 15 9" stroke="#477656" stroke-width="2" stroke-linecap="round"/></svg></span>地址登記中...</template>
           </button>
           <p class="missing">{{ missing }}</p>
         </form>
 
         <!-- Status -->
         <p v-if="send_done" class="notice" :class="{ bad: !send_ok }" role="status">
-          {{ send_ok ? '✓ 成功送出' : '✗ 送出失敗：' + send_status + '，請晚點再試一次' }}
+          {{ send_ok ? '✓ 登記完成' : '✗ 登記失敗：' + send_status + '，請晚點再試一次' }}
         </p>
       </main>
 

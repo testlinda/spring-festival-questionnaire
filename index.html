@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="黑西西🐻賀卡手帳" />
+    <meta name="description" content="更新你的地址，讓黑西西的賀卡準確送達" />
     <meta name="theme-color" content="#cfe3d6" />
     
     <!-- Open Graph Tags for Social Media Preview -->
-    <meta property="og:title" content="黑西西🐻賀卡手帳" />
+    <meta property="og:title" content="黑西西🐻森林郵局" />
     <meta property="og:description" content="更新你的地址，讓黑西西的賀卡準確送達📬" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://ik.imagekit.io/ccblack/logo/logo.png" />
@@ -18,12 +18,12 @@
     
     <!-- Twitter Card Tags -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="黑西西🐻賀卡手帳" />
+    <meta name="twitter:title" content="黑西西🐻森林郵局" />
     <meta name="twitter:description" content="更新你的地址，讓黑西西的賀卡準確送達📬" />
     <meta name="twitter:image" content="https://ik.imagekit.io/ccblack/logo/logo.png" />
     
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🌱</text></svg>" />
-    <title>黑西西🐻賀卡地址收集</title>
+    <title>黑西西🐻森林郵局</title>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -60,7 +60,7 @@
     </button>
 
     <div id="app" v-cloak>
-      <forest-hero title="黑西西🐻賀卡手帳" subtitle="更新你的地址，讓賀卡準確送達" :step="search_done ? 2 : 1" @title-click="countTitleClick"></forest-hero>
+      <forest-hero title="黑西西🐻森林郵局" subtitle="更新你的地址，讓賀卡準確送達" :step="search_done ? 2 : 1" @title-click="countTitleClick"></forest-hero>
 
       <main class="column">
         <!-- Letter -->
@@ -91,7 +91,7 @@
         <!-- Search -->
         <section class="panel" id="search" v-reveal>
           <h2>查詢之前填過的地址</h2>
-          <p class="lead">輸入名字，看看森林郵局有沒有你的地址。</p>
+          <p class="lead">告訴櫃台你的名字，看看有沒有你的地址。</p>
           <form @submit.prevent="searchUser" novalidate>
             <div class="field">
               <label for="input_username">你的名字</label>
@@ -127,7 +127,7 @@
                 <legend class="sr-only">地址是否正確</legend>
                 <label class="choice">
                   <input v-model="mdf" :value="false" type="radio" name="add" id="correct" :disabled="send_loading || send_lock" />
-                  <span><b>✓ 確認，我要送出</b><small>地址沒有變</small></span>
+                  <span><b>✓ 地址正確，不用修改</b><small>今年也寄到這裡</small></span>
                 </label>
                 <label class="choice">
                   <input v-model="mdf" :value="true" type="radio" name="add" id="wrong" :disabled="send_loading || send_lock" />
@@ -151,14 +151,14 @@
             class="cta wide big"
           >
             <template v-if="!send_loading">{{ nextLabel }}</template>
-            <template v-else><span class="leaf-spin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21C2 9 9 3 21 3 21 15 15 22 3 21Z" fill="#d6eec6"/><path d="M4 20 15 9" stroke="#477656" stroke-width="2" stroke-linecap="round"/></svg></span>資料送出中...</template>
+            <template v-else><span class="leaf-spin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21C2 9 9 3 21 3 21 15 15 22 3 21Z" fill="#d6eec6"/><path d="M4 20 15 9" stroke="#477656" stroke-width="2" stroke-linecap="round"/></svg></span>地址登記中...</template>
           </button>
           <p class="missing">{{ mdf === null ? '請先選擇上面其中一項' : '' }}</p>
         </div>
 
         <!-- Status -->
         <p v-if="send_done" class="notice" :class="{ bad: !send_ok }" role="status">
-          {{ send_ok ? '✓ 成功送出' : '✗ 送出失敗：' + send_status }}
+          {{ send_ok ? '✓ 登記完成' : '✗ 登記失敗：' + send_status }}
         </p>
       </main>
 
