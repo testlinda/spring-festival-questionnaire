@@ -18,7 +18,6 @@ const app = Vue.createApp({
     // Config
     config: {
       images: {
-        header: { url: '' },
         main: { url: '' },
         footer: { url: '' }
       },

@@ -26,7 +26,6 @@ var app = Forest.install(Vue.createApp({
 				address: { minLength: 5, maxLength: 200, required: true }
 			},
 		// Images from config
-		headerSrc: "",
 		mainSrc: "",
 		footSrc: "",
 		letter_open: false,
@@ -164,7 +163,6 @@ var app = Forest.install(Vue.createApp({
     },
 	async loadImagesFromConfig() {
 		const images = await Forest.images();
-		this.headerSrc = images.header;
 		this.mainSrc = images.main;
 		this.footSrc = images.footer;
 	},

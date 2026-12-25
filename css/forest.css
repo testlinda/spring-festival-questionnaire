@@ -154,20 +154,52 @@ body.forest {
   width: 100%;
   aspect-ratio: 4 / 1;
 }
-.trees {
-  position: relative;
+.woods {
+  position: absolute;
   z-index: 2;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+  inset: 0;
   transform: translate3d(calc(var(--px, 0) * -10px), 0, 0) scale(1.01);
+}
+/* The rounded shape is the clickable area, so the empty corners do not cover the tree behind.
+   The picture is on ::before, which the rounding does not crop. */
+.tree { position: absolute; border-radius: 50% 50% 20% 20% / 75% 75% 20% 20%; transform-origin: 50% 100%; cursor: pointer; }
+.tree::before { content: ""; position: absolute; inset: 0; background: url(../img/trees.webp) no-repeat; background-size: inherit; background-position: inherit; pointer-events: none; }
+.walker { position: absolute; top: 0; left: 0; width: 4.334%; aspect-ratio: 1; padding: 0; border: 0; background: none; cursor: pointer; }
+/* A larger target: he is small and moving. */
+.walker::before { content: ""; position: absolute; inset: -6px; }
+/* Turns around the middle of his body, which is left of the picture's centre because of the bag. */
+.walker span { display: block; transform-origin: 38.5% 50%; transition: transform .35s var(--ease); }
+.walker .mirrored { transform: scaleX(-1); }
+.walker img { display: block; width: 100%; height: auto; transform-origin: 38.5% 100%; animation: breathe 3.6s ease-in-out infinite; }
+.walker.walking img { animation: waddle .64s ease-in-out infinite; }
+.puzzled {
+  position: absolute;
+  z-index: 400;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 1px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--line), var(--panel-shadow);
+  font-size: 18px;
+  line-height: 1;
+  color: var(--accent);
+  pointer-events: none;
+}
+/* The sharp corner points at the bear. */
+.puzzled.right { border-radius: 50% 50% 50% 3px; }
+.puzzled.left { border-radius: 50% 50% 3px 50%; }
+@keyframes breathe { 50% { transform: scale(1.02, .97); } }
+@keyframes waddle {
+  0%, 50%, 100% { transform: none; }
+  25% { transform: translateY(-6%) rotate(-5deg); }
+  75% { transform: translateY(-6%) rotate(5deg); }
 }
 .sky { position: absolute; inset: 0; transform: translate3d(calc(var(--px, 0) * 14px), calc(var(--py, 0) * 5px), 0); }
 .sky > * { position: absolute; transition: opacity .7s, transform 1s var(--ease); }
 .sun-disc { left: 76%; top: 2%; width: 8%; overflow: visible; }
 .sun-disc .rays { transform-origin: 50px 50px; animation: turn 40s linear infinite; }
-/* Sits behind the crescent painted in the current header artwork, so there is one moon, not two. */
 .moon-disc { left: 6.2%; top: 2%; width: 7.6%; overflow: visible; }
 .cloud { width: 13%; overflow: visible; animation: drift 26s ease-in-out infinite alternate; }
 .cloud.c1 { left: 20%; top: 2%; }
@@ -290,8 +322,8 @@ html:not(.dark) .moon-disc { transform: translateY(70%); }
 .skeleton span { height: 14px; border-radius: 8px; background: var(--mist); animation: pulse 1.4s ease-in-out infinite; }
 .skeleton span:nth-child(2) { width: 82%; }
 .skeleton span:nth-child(3) { width: 64%; }
-.scene .trees, .foot-scene img { transition: opacity .6s; }
-.scene .waiting, .foot-scene .waiting { opacity: 0; }
+.foot-scene img { transition: opacity .6s; }
+.foot-scene .waiting { opacity: 0; }
 /* The bear jumps out from behind the envelope's front, feet still inside. */
 .art-stage { width: 92%; margin: -14px auto -9%; aspect-ratio: 4 / 3; pointer-events: none; }
 .paper-art { display: block; width: 100%; height: 100%; border: 0; visibility: hidden; transform-origin: 50% 100%; }
@@ -529,7 +561,8 @@ html:not(.dark) .moon-disc { transform: translateY(70%); }
 
 /* ---------- leaves and page transition ---------- */
 .ambient { position: absolute; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; }
-.ambient svg { position: absolute; top: -40px; width: 24px; opacity: .5; animation: fall linear infinite; }
+.leaf { display: block; aspect-ratio: 82 / 70; background: url(../img/leaves.webp) no-repeat; background-size: 600% 500%; }
+.ambient .leaf { position: absolute; top: -40px; width: 24px; opacity: .5; animation: fall linear infinite; }
 @keyframes fall { to { transform: translate(90px, 110vh) rotate(540deg); } }
 .flying-leaf { position: fixed; z-index: 55; width: 30px; pointer-events: none; }
 
@@ -572,7 +605,7 @@ html.splash-on #splash {
   /* Wide artwork would shrink to a strip: show a closer crop instead. */
   .scene { width: 190%; margin-left: -72%; }
   .foot-scene { width: 200%; margin-left: -64%; }
-  .bubble { left: 50%; max-width: 180px; }
+  .bubble { max-width: min(180px, 44vw); }
   .panel { padding: 20px 18px; }
   .paper { padding: 22px 20px 0; }
   .art-stage { width: calc(100% + 24px); margin-left: -12px; }

@@ -92,11 +92,6 @@ const INITIAL_MESSAGES = {
  */
 const INITIAL_CONFIG = {
   images: {
-    header: {
-      url: "https://ik.imagekit.io/ccblack/spring-festival/header.png",
-      alt: "header image",
-      height: "200px"
-    },
     main: {
       url: "https://ik.imagekit.io/ccblack/spring-festival/main.png",
       alt: "black bear",

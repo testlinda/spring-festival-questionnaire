@@ -5,7 +5,7 @@
  * - Leaf effects, page transition, splash, toast and loading feedback
  *
  * Page scripts use: Forest.install(app), Forest.go(url), Forest.ready,
- * Forest.shower(count), Forest.burst(x, y, count)
+ * Forest.shower(count), Forest.burst(x, y, count, reach)
  */
 (function () {
   'use strict';
@@ -15,32 +15,13 @@
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const rand = (min, max) => min + Math.random() * (max - min);
 
-  // [leaf, vein] pairs picked from the footer artwork
-  const LEAF_COLOURS = [
-    ['#4f9a5f', '#b5dfa6'], ['#347a60', '#94d3b0'], ['#8f8a50', '#d9d6a0'],
-    ['#a3ad58', '#e0e6a8'], ['#7d5746', '#cdb39a'], ['#66a870', '#c8e8bd']
-  ];
-
-  /** Leaf with a ragged, torn-paper outline like the artwork. */
-  function leafSVG(className = '') {
-    const [fill, vein] = LEAF_COLOURS[Math.floor(Math.random() * LEAF_COLOURS.length)];
-    const points = [];
-    for (let i = 0; i < 30; i++) {
-      const angle = (i / 30) * Math.PI * 2;
-      const r = rand(.92, 1.05);
-      const taper = 1 - .25 * Math.cos(angle);
-      points.push(`${(44 + Math.cos(angle) * 38 * r).toFixed(1)},${(35 + Math.sin(angle) * 25 * r * taper).toFixed(1)}`);
-    }
-    return `<svg class="${className}" viewBox="0 0 100 70" aria-hidden="true">
-      <polygon points="${points.join(' ')}" fill="${fill}"/>
-      <g fill="none" stroke-linecap="round"><path d="M78 35 95 27" stroke="${fill}" stroke-width="9"/>
-      <path d="M20 37 72 34M38 36 29 25M54 35 45 23M40 36 34 47M56 35 51 48" stroke="${vein}" stroke-width="4"/></g></svg>`;
-  }
-
-  function leafElement(className) {
-    const holder = document.createElement('div');
-    holder.innerHTML = leafSVG(className);
-    return holder.firstElementChild;
+  /** One of the hand-drawn leaves in img/leaves.webp: 5 shapes (rows) in 6 colours (columns). */
+  function leafElement(className = '') {
+    const leaf = document.createElement('i');
+    leaf.className = `leaf ${className}`;
+    leaf.setAttribute('aria-hidden', 'true');
+    leaf.style.backgroundPosition = `${Math.floor(rand(0, 6)) * 20}% ${Math.floor(rand(0, 5)) * 25}%`;
+    return leaf;
   }
 
   function flyLeaf(x, y, dx, dy, duration, delay = 0) {
@@ -57,10 +38,10 @@
     animation.onfinish = () => leaf.remove();
   }
 
-  function burst(x, y, count = 12) {
+  function burst(x, y, count = 12, reach = 190) {
     if (reduced) return;
     for (let i = 0; i < count; i++) {
-      flyLeaf(x, y, rand(-190, 190), rand(-170, 70), rand(1100, 2000));
+      flyLeaf(x, y, rand(-reach, reach), rand(-.9 * reach, .37 * reach), rand(1100, 2000));
     }
   }
 
@@ -232,9 +213,9 @@
     const ambient = document.createElement('div');
     ambient.className = 'ambient';
     for (let i = 0; i < 6; i++) {
-      const leaf = leafElement('');
+      const leaf = leafElement();
       const duration = rand(16, 28);
-      leaf.style.cssText = `left:${rand(0, 94)}%;animation-duration:${duration}s;animation-delay:${-rand(0, duration)}s`;
+      leaf.style.cssText += `left:${rand(0, 94)}%;animation-duration:${duration}s;animation-delay:${-rand(0, duration)}s`;
       ambient.appendChild(leaf);
     }
     document.body.prepend(ambient);
@@ -250,13 +231,173 @@
     animationDelay: `${-rand(0, 5)}s`
   }));
 
+  // Scene units: the header artwork is 1200 x 300.
+  const SCENE = { width: 1200, height: 300 };
+  const SHEET = { width: 1269, height: 138 };
+
+  // Every tree in img/trees.webp: [x in the sheet, x, y, width, height in the scene]
+  const TREES = [
+    [0, 588, 42, 79, 119], [83, 455, 71, 62, 99], [149, 715, 46, 83, 127], [236, 119, 56, 83, 118],
+    [323, 322, 65, 78, 116], [405, 823, 78, 80, 116], [489, 526, 74, 92, 131], [585, 888, 76, 79, 130],
+    [668, 71, 93, 88, 127], [760, 1067, 89, 87, 131], [851, 364, 111, 81, 126], [936, 217, 124, 78, 121],
+    [1018, 999, 119, 84, 126], [1106, 414, 169, 66, 88], [1176, 582, 125, 89, 138]
+  ].map(([sheetX, x, y, width, height]) => ({
+    left: `${x / SCENE.width * 100}%`,
+    top: `${y / SCENE.height * 100}%`,
+    width: `${width / SCENE.width * 100}%`,
+    height: `${height / SCENE.height * 100}%`,
+    // Lower on the page is closer to the viewer; the bear is layered by his feet the same way.
+    zIndex: y + height,
+    backgroundSize: `${SHEET.width / width * 100}% ${SHEET.height / height * 100}%`,
+    backgroundPosition: `${sheetX / (SHEET.width - width) * 100}% 0`
+  }));
+
+  /**
+   * The bear's walk, as [x, y, seconds to rest there] of his feet. He goes behind trees that stand
+   * lower than his feet and in front of the others. A path may cross the foot line of a tree only
+   * where he does not overlap that tree, otherwise he pops from behind it to the front.
+   */
+  const HOME = [773, 262];
+  const PATHS = {
+    right: [[-40, 205], [188, 205], [300, 210], [346, 272], [506, 272], [552, 228], [697, 228], [...HOME, 2.6], [850, 232], [1240, 232]],
+    left: [[1240, 262], [773, 264, 2], [700, 277], [556, 277], [512, 250], [-40, 250]]
+  };
+  const BEAR = { size: 52, middle: 20, speed: 42 }; // scene units; middle: centre of his body in the picture
+
+  /** The part of a path between two x positions, cut exactly at both ends. */
+  function clipPath(path, min, max) {
+    const clipped = [];
+    path.forEach((point, n) => {
+      const last = path[n - 1];
+      if (last) {
+        const [x1, y1] = last;
+        const [x2, y2] = point;
+        const cuts = [min, max].filter(x => (x - x1) * (x - x2) < 0).map(x => [x, y1 + (y2 - y1) * (x - x1) / (x2 - x1)]);
+        clipped.push(...(x2 < x1 ? cuts.reverse() : cuts));
+      }
+      if (point[0] >= min && point[0] <= max) clipped.push(point);
+    });
+    return clipped;
+  }
+
+  /** Walks the bear through the trees and back, turning around just outside the visible part. */
+  function startWalk(bear) {
+    const woods = bear.parentNode;
+    const body = bear.firstElementChild;
+    let [x, y] = HOME;
+    let heading = 'right';
+    let path = visiblePath();
+    path = path.slice(path.findIndex(point => point[0] === HOME[0]) + 1);
+    let rest = 1.5;
+    let last = performance.now();
+
+    function place() {
+      bear.style.transform = `translate(${(x - BEAR.middle) / BEAR.size * 100}%, ${(y / BEAR.size - 1) * 100}%)`;
+      bear.style.zIndex = Math.round(y);
+    }
+
+    /** The visible part in scene units, since phones show only the middle; unit is one of them in pixels. */
+    function view() {
+      const scene = woods.getBoundingClientRect();
+      const frame = woods.closest('.landscape').getBoundingClientRect();
+      const unit = scene.width / SCENE.width;
+      return { min: (frame.left - scene.left) / unit, max: (frame.right - scene.left) / unit, unit };
+    }
+
+    function visiblePath() {
+      const { min, max } = view();
+      return clipPath(PATHS[heading], min - 40, max + 40);
+    }
+
+    function walk(distance) {
+      if (!path.length) {
+        heading = heading === 'right' ? 'left' : 'right';
+        path = visiblePath();
+        if (!path.length) return;
+      }
+      const [toX, toY, pause = 0] = path[0];
+      const left = Math.hypot(toX - x, toY - y);
+      if (Math.abs(toX - x) > 1) body.classList.toggle('mirrored', toX > x); // his bag stays behind him
+      if (left <= distance) {
+        [x, y] = path.shift();
+        rest = pause;
+      } else {
+        x += (toX - x) * distance / left;
+        y += (toY - y) * distance / left;
+      }
+      place();
+    }
+
+    function step(now) {
+      const seconds = Math.min(.1, (now - last) / 1000);
+      last = now;
+      if (rest > 0) rest -= seconds;
+      else walk(BEAR.speed * seconds);
+      bear.classList.toggle('walking', rest <= 0);
+      requestAnimationFrame(step);
+    }
+
+    place();
+    if (!reduced) requestAnimationFrame(step);
+    return {
+      stop(seconds) { rest = Math.max(rest, seconds); },
+      /**
+       * Where his speech bubble goes, with its tip at his head: on the side he faces, away from
+       * the bag, or on the other side when it would not fit in the view there.
+       */
+      speech() {
+        const { min, max, unit } = view();
+        const reach = 10 + 32 / unit;
+        let side = body.classList.contains('mirrored') ? 'right' : 'left';
+        if (side === 'right' && x + reach > max) side = 'left';
+        else if (side === 'left' && x - reach < min) side = 'right';
+        const tip = (side === 'right' ? x + 10 : x - 10) / SCENE.width * 100;
+        return {
+          side,
+          place: { [side === 'right' ? 'left' : 'right']: `${side === 'right' ? tip : 100 - tip}%`, bottom: `${(1 - (y - BEAR.size) / SCENE.height) * 100}%` }
+        };
+      }
+    };
+  }
+
+  const PUZZLED = 3; // seconds
+
   const ForestHero = {
-    props: { src: String, title: String, subtitle: String, step: Number },
+    props: { title: String, subtitle: String, step: Number },
     data: () => ({
+      trees: TREES,
+      puzzled: null, // where the question mark is while the bear stands puzzled
       labels: ['查詢', '確認／修改', '完成'],
       stars: spread(20, 0, 34),
       flies: spread(7, 40, 92)
     }),
+    mounted() {
+      this.walk = startWalk(this.$refs.bear);
+    },
+    methods: {
+      shakeTree(event) {
+        if (reduced) return;
+        event.currentTarget.animate(
+          [0, -5, 4, -3, 2, 0].map(angle => ({ transform: `rotate(${angle}deg)` })),
+          { duration: 650, easing: 'ease-out' }
+        );
+        burst(event.clientX, event.clientY, 5, 120);
+      },
+      puzzle() {
+        this.walk.stop(PUZZLED);
+        this.puzzled = this.walk.speech();
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => { this.puzzled = null; }, PUZZLED * 1000);
+        if (reduced) return;
+        this.$refs.bear.querySelector('img').animate([
+          { transform: 'none' },
+          { transform: 'scale(1.06, .92)', offset: .15 },
+          { transform: 'translateY(-32%) scale(.96, 1.06)', offset: .5 },
+          { transform: 'scale(1.05, .94)', offset: .85 },
+          { transform: 'none' }
+        ], { duration: 420, easing: 'ease-out' });
+      }
+    },
     template: `
       <header class="hero">
         <h1>{{ title }}</h1>
@@ -273,7 +414,13 @@
                 d="M22 54C4 52 6 32 24 32 26 14 50 10 60 22 74 2 108 8 108 28 132 20 150 36 140 50 138 56 126 55 118 55Z"/></svg>
               <i v-for="(star, n) in stars" :key="'s' + n" class="star night" :style="star"></i>
             </div>
-            <img class="trees" :class="{ waiting: !src }" :src="src || null" alt="手繪森林裡的黑西西" />
+            <div class="woods">
+              <i v-for="(tree, n) in trees" :key="n" class="tree" :style="tree" aria-hidden="true" @click="shakeTree"></i>
+              <button ref="bear" type="button" class="walker" aria-label="在森林裡散步的黑西西" @click="puzzle">
+                <span><img src="./img/bear-walking.png" alt="" width="52" height="52" draggable="false" /></span>
+              </button>
+              <transition name="pop"><b v-if="puzzled" :class="['puzzled', puzzled.side]" :style="puzzled.place" aria-hidden="true">?</b></transition>
+            </div>
             <div class="fireflies" aria-hidden="true"><i v-for="(fly, n) in flies" :key="n" class="fly night" :style="fly"></i></div>
           </div>
         </div>
@@ -359,7 +506,7 @@
    */
   async function images() {
     const base = 'https://ik.imagekit.io/ccblack/spring-festival/';
-    const urls = { header: base + 'header.png', main: base + 'main.png', footer: base + 'foot.png' };
+    const urls = { main: base + 'main.png', footer: base + 'foot.png' };
     try {
       const result = window.apiManager && await window.apiManager.getConfig();
       for (const key in urls) urls[key] = result?.config?.images?.[key]?.url || urls[key];
@@ -376,7 +523,6 @@
     burst,
     shower,
     reduced,
-    leafSVG,
     install(app) {
       return app
         .component('forest-hero', ForestHero)

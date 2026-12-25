@@ -245,28 +245,7 @@
               🔄 載入
             </button>
           </div>
-          <div class="grid md:grid-cols-3 gap-6">
-                <!-- Header Image -->
-                <div class="space-y-3">
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    頂部橫幅 (Header)
-                  </label>
-                  <div class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-4">
-                    <img v-if="config.images?.header?.url" :src="config.images.header.url" alt="Header" class="w-full h-auto rounded mb-2">
-                    <div v-else class="h-32 flex items-center justify-center text-gray-400">
-                      無圖片
-                    </div>
-                    <input type="file" @change="handleImageUpload($event, 'header')" accept="image/png" class="hidden" id="header-upload">
-                    <label for="header-upload" class="btn bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-900 dark:text-emerald-200 dark:hover:bg-emerald-800 w-full text-sm cursor-pointer">
-                      📤 上傳新圖片
-                    </label>
-                    <button @click="purgeImageCache('header')" class="btn bg-orange-100 text-orange-800 hover:bg-orange-200 dark:bg-orange-900 dark:text-orange-200 dark:hover:bg-orange-800 w-full text-sm mt-2">
-                      🧹 清除 CDN 快取
-                    </button>
-                  </div>
-                  <p class="text-xs text-gray-500">建議尺寸: 寬度 1200px，比例 4:1</p>
-                </div>
-
+          <div class="grid md:grid-cols-2 gap-6">
                 <!-- Main Image -->
                 <div class="space-y-3">
                   <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">

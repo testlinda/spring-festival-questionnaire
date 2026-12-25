@@ -15,7 +15,6 @@ var app = Forest.install(Vue.createApp({
 		send_done: false,
 		send_ok: false,
 		send_status: "",
-			headerSrc: "",
 			footSrc: "",
 			errors: {
 				zone_id: "",
@@ -123,7 +122,6 @@ var app = Forest.install(Vue.createApp({
 	},
 	async loadImagesFromConfig() {
 		const images = await Forest.images();
-		this.headerSrc = images.header;
 		this.footSrc = images.footer;
 	},
 	getLocalData() {

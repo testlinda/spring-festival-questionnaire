@@ -4,7 +4,6 @@ var app = Forest.install(Vue.createApp({
   data() {
     return {
 		thankyou: "",
-		headerSrc: "",
 		footSrc: "",
 		playing: false,
 		play_count: 0
@@ -28,7 +27,6 @@ var app = Forest.install(Vue.createApp({
 	},
 	async loadImagesFromConfig() {
 		const images = await Forest.images();
-		this.headerSrc = images.header;
 		this.footSrc = images.footer;
 	},
 	async loadMessages() {
