@@ -4,7 +4,6 @@ var app = Forest.install(Vue.createApp({
   data() {
     return {
 		thankyou: "",
-		footSrc: "",
 		playing: false,
 		play_count: 0
     };
@@ -12,10 +11,11 @@ var app = Forest.install(Vue.createApp({
   async beforeMount(){
 	  await window.waitForAPI();
 	  await this.loadMessages();
-	  await this.loadImagesFromConfig();
   },
   mounted() {
-	Forest.ready.then(() => this.play());
+	// The envelope must not be stamped before its picture is there; a missing picture does not matter
+	const pictures = Array.from(this.$refs.stage.querySelectorAll('img'), image => image.decode().catch(() => {}));
+	Promise.all([Forest.ready, ...pictures]).then(() => this.play());
   },
   methods: {
 	play() {
@@ -24,10 +24,6 @@ var app = Forest.install(Vue.createApp({
 		this.playing = true;
 		clearTimeout(this.showerTimer);
 		this.showerTimer = setTimeout(() => Forest.shower(), 2300);
-	},
-	async loadImagesFromConfig() {
-		const images = await Forest.images();
-		this.footSrc = images.footer;
 	},
 	async loadMessages() {
 		if (!window.apiManager) {

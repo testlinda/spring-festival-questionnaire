@@ -15,7 +15,6 @@ var app = Forest.install(Vue.createApp({
 		send_done: false,
 		send_ok: false,
 		send_status: "",
-			footSrc: "",
 			errors: {
 				zone_id: "",
 				address: "",
@@ -31,7 +30,6 @@ var app = Forest.install(Vue.createApp({
   async beforeMount(){
 	  await window.waitForAPI();
 	  this.getLocalData();
-	  await this.loadImagesFromConfig();
 	  this.loadValidationRules();
   },
   computed: {
@@ -119,10 +117,6 @@ var app = Forest.install(Vue.createApp({
 		this.zone_id = this.zone_id.trim();
 		this.address = this.address.trim();
 		return true;
-	},
-	async loadImagesFromConfig() {
-		const images = await Forest.images();
-		this.footSrc = images.footer;
 	},
 	getLocalData() {
 		try {

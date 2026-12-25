@@ -18,8 +18,7 @@ const app = Vue.createApp({
     // Config
     config: {
       images: {
-        main: { url: '' },
-        footer: { url: '' }
+        main: { url: '' }
       },
       imagekit: {
         publicKey: '',

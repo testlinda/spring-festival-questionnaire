@@ -40,16 +40,16 @@
 
       <main class="column">
         <section class="panel sent">
-          <div class="mail-stage" :class="{ 'stage-play': playing }" :key="play_count">
-            <svg class="mail" viewBox="0 0 176 118" aria-hidden="true">
-              <g filter="url(#rough)"><rect x="4" y="6" width="168" height="106" rx="8" fill="#b98d55"/><path d="M8 12 88 66 168 12" fill="none" stroke="#f7ebd0" stroke-width="6" stroke-linejoin="round"/></g>
-              <g class="postmark" transform-origin="132 74"><g transform="translate(108 52)"><circle cx="21" cy="21" r="23" fill="none" stroke="#5b3420" stroke-width="2.5" stroke-dasharray="5 3"/><image href="./img/paw.png" x="6" y="7.5" width="30" height="27"/></g></g>
-            </svg>
-            <svg class="counter" viewBox="0 0 240 36" aria-hidden="true">
-              <g filter="url(#rough)"><rect x="14" y="8" width="212" height="34" fill="#7d5532"/><rect x="4" y="3" width="232" height="11" rx="4" fill="#cfa870" stroke="#5b3420" stroke-width="2"/></g>
-            </svg>
+          <div ref="stage" class="mail-stage" :class="{ 'stage-play': playing }" :key="play_count">
+            <div class="mail-slot" aria-hidden="true">
+              <div class="mail">
+                <img src="./img/letter.webp" alt="" width="200" height="200" decoding="sync" />
+                <img class="postmark" src="./img/paw-ink.webp" alt="" width="159" height="155" decoding="sync" />
+              </div>
+            </div>
+            <img class="counter" src="./img/counter.webp" alt="" width="447" height="141" decoding="sync" />
             <button type="button" class="sent-badge" aria-label="再看一次蓋章動畫" @click="play">
-              <svg viewBox="0 0 112 112" aria-hidden="true"><g filter="url(#rough)"><circle cx="56" cy="56" r="50" fill="#a5d98f"/><circle cx="56" cy="56" r="37" fill="#4f9a5f"/></g><path d="M38 57 51 70 76 43" fill="none" stroke="#fffdf6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <img src="./img/check.webp" alt="" width="229" height="245" decoding="sync" />
             </button>
           </div>
           <h2>資料已更新</h2>
@@ -64,7 +64,7 @@
         <p class="center" v-reveal><a href="index.html" data-sweep class="cta">← 返回首頁</a></p>
       </main>
 
-      <forest-foot :src="footSrc"></forest-foot>
+      <forest-foot></forest-foot>
     </div>
 
     <!-- Vue.js -->

@@ -31,7 +31,6 @@ var app = Forest.install(Vue.createApp({
 			},
 		// Images from config
 		mainSrc: "",
-		footSrc: "",
 		letter_open: false,
 		art_loaded: false,
 		art_seen: false, // the bear jumps out once the envelope opening is on screen
@@ -43,7 +42,7 @@ var app = Forest.install(Vue.createApp({
   async beforeMount(){
 	  await window.waitForAPI();
 	  await this.loadMessages();
-	  await this.loadImagesFromConfig();
+	  await this.loadMainImage();
 	  this.loadValidationRules();
   },
 	mounted() {
@@ -176,10 +175,8 @@ var app = Forest.install(Vue.createApp({
 			this.hello = "無法載入訊息";
 		}
     },
-	async loadImagesFromConfig() {
-		const images = await Forest.images();
-		this.mainSrc = images.main;
-		this.footSrc = images.footer;
+	async loadMainImage() {
+		this.mainSrc = await Forest.mainImage();
 	},
 	watchArt() {
 		if (!('IntersectionObserver' in window)) {

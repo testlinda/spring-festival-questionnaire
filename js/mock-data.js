@@ -97,11 +97,6 @@ const INITIAL_CONFIG = {
       alt: "black bear",
       width: "360px",
       height: "270px"
-    },
-    footer: {
-      url: "https://ik.imagekit.io/ccblack/spring-festival/foot.png",
-      alt: "foot image",
-      height: "200px"
     }
   },
   imagekit: {

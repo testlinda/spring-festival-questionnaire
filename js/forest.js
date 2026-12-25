@@ -15,12 +15,14 @@
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const rand = (min, max) => min + Math.random() * (max - min);
 
-  /** One of the hand-drawn leaves in img/leaves.webp: 5 shapes (rows) in 6 colours (columns). */
+  /** Position of a random leaf in img/leaves.webp: 5 hand-drawn shapes (rows) in 6 colours (columns). */
+  const leafCell = () => `${Math.floor(rand(0, 6)) * 20}% ${Math.floor(rand(0, 5)) * 25}%`;
+
   function leafElement(className = '') {
     const leaf = document.createElement('i');
     leaf.className = `leaf ${className}`;
     leaf.setAttribute('aria-hidden', 'true');
-    leaf.style.backgroundPosition = `${Math.floor(rand(0, 6)) * 20}% ${Math.floor(rand(0, 5)) * 25}%`;
+    leaf.style.backgroundPosition = leafCell();
     return leaf;
   }
 
@@ -437,11 +439,58 @@
 
   const BEAR_LINES = ['沙沙沙～🍃', '等賀卡準備好，就寄給你喔！', '謝謝你來森林找我 🐻', '地址寫對，賀卡才找得到你喔', '嘿嘿，再點一下嘛'];
 
+  const WIND_LEAVES = 10;
+
+  /** Height of one crossing in the wind, and where it lies when motion is reduced (css: .drift). */
+  const breeze = (rest, maxTop = 86) => ({ top: `${rand(0, maxTop)}%`, '--rest': `${rest}%` });
+
   const ForestFoot = {
-    props: { src: String },
-    data: () => ({ line: '', count: 0 }),
+    data: () => ({
+      line: '',
+      count: 0,
+      leaves: Array.from({ length: WIND_LEAVES }, (_, n) => {
+        const duration = rand(18, 30);
+        return {
+          drift: {
+            ...breeze(n * 100 / WIND_LEAVES + rand(0, 6)),
+            animationDuration: `${duration}s`,
+            // Already spread over the whole width when the page opens
+            animationDelay: `${-duration * (n + rand(0, .8)) / WIND_LEAVES}s`
+          },
+          leaf: {
+            '--size': rand(22, 46).toFixed(1),
+            backgroundPosition: leafCell(),
+            animationDuration: `${rand(3.5, 6)}s`,
+            animationDelay: `${-rand(0, 6)}s`
+          }
+        };
+      }),
+      letter: null
+    }),
+    mounted() {
+      if (reduced) this.sendLetter();
+      else setTimeout(this.sendLetter, 1500);
+    },
     methods: {
+      /** A leaf that has left on the left side comes back as another one at another height. */
+      renewLeaf(leaf) {
+        leaf.drift.top = breeze().top;
+        leaf.leaf.backgroundPosition = leafCell();
+      },
+      sendLetter() {
+        this.letter = breeze(24, 60);
+      },
+      letterGone() {
+        this.letter = null;
+        setTimeout(this.sendLetter, rand(15, 35) * 1000);
+      },
       poke(event) {
+        if (!reduced) {
+          this.$refs.bear.animate(
+            [0, -3.5, 3, -2.5, 2, -1, 0].map(angle => ({ transform: `translateX(${angle * .3}%) rotate(${angle}deg)` })),
+            { duration: 550, easing: 'ease-out' }
+          );
+        }
         const box = event.currentTarget.getBoundingClientRect();
         burst(box.left + box.width / 2, box.top + box.height * .35, 12);
         this.line = BEAR_LINES[this.count++ % BEAR_LINES.length];
@@ -451,9 +500,24 @@
     },
     template: `
       <footer class="forest-foot">
+        <div class="wind" aria-hidden="true">
+          <div v-for="(leaf, n) in leaves" :key="n" class="drift" :style="leaf.drift" @animationiteration.self="renewLeaf(leaf)">
+            <i class="leaf" :style="leaf.leaf"></i>
+          </div>
+          <div v-if="letter" class="drift" :style="letter" @animationend.self="letterGone">
+            <img src="./img/letter-paw.webp" alt="" draggable="false" />
+          </div>
+        </div>
         <div class="foot-scene">
-          <img :class="{ waiting: !src }" :src="src || null" alt="黑西西坐在草地上，落葉和信件隨風飄過" />
-          <button type="button" class="bear-hit" aria-label="跟黑西西打招呼" @click="poke"></button>
+          <div class="writer" aria-hidden="true">
+            <img src="./img/foot-chair.webp" alt="" draggable="false" />
+            <div ref="bear" class="writer-bear">
+              <img src="./img/foot-bear.webp" alt="" draggable="false" />
+              <img class="writer-pen" src="./img/foot-pen.webp" alt="" draggable="false" />
+              <img class="writer-hands" src="./img/foot-hands.webp" alt="" draggable="false" />
+            </div>
+          </div>
+          <button type="button" class="bear-hit" aria-label="跟坐在草地上寫賀卡的黑西西打招呼" @click="poke"></button>
           <transition name="pop"><p v-if="line" :key="line" class="bubble" role="status">{{ line }}</p></transition>
         </div>
       </footer>`
@@ -502,24 +566,23 @@
     <feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`);
 
   /**
-   * Artwork URLs from the backend config. The pages wait for these instead of starting with the
-   * plain URLs below: the CDN keeps serving an old picture there after a new upload.
+   * URL of the main picture from the backend config. The page waits for it instead of starting with
+   * the plain URL below: the CDN keeps serving an old picture there after a new upload.
    */
-  async function images() {
-    const base = 'https://ik.imagekit.io/ccblack/spring-festival/';
-    const urls = { main: base + 'main.png', footer: base + 'foot.png' };
+  async function mainImage() {
+    let url;
     try {
       const result = window.apiManager && await window.apiManager.getConfig();
-      for (const key in urls) urls[key] = result?.config?.images?.[key]?.url || urls[key];
+      url = result?.config?.images?.main?.url;
     } catch (error) {
-      console.error('Failed to load config images:', error);
+      console.error('Failed to load the main image config:', error);
     }
-    return urls;
+    return url || 'https://ik.imagekit.io/ccblack/spring-festival/main.png';
   }
 
   window.Forest = {
     ready,
-    images,
+    mainImage,
     go,
     burst,
     shower,

@@ -314,8 +314,6 @@ html:not(.dark) .moon-disc { transform: translateY(70%); }
 .skeleton span { height: 14px; border-radius: 8px; background: var(--mist); animation: pulse 1.4s ease-in-out infinite; }
 .skeleton span:nth-child(2) { width: 82%; }
 .skeleton span:nth-child(3) { width: 64%; }
-.foot-scene img { transition: opacity .6s; }
-.foot-scene .waiting { opacity: 0; }
 /* The bear jumps out from behind the envelope's front, feet still inside. */
 .art-stage { width: 92%; margin: -14px auto -9%; aspect-ratio: 4 / 3; pointer-events: none; }
 .paper-art { display: block; width: 100%; height: 100%; border: 0; visibility: hidden; transform-origin: 50% 100%; }
@@ -494,14 +492,17 @@ html:not(.dark) .moon-disc { transform: translateY(70%); }
 /* ---------- result ---------- */
 .sent { overflow: hidden; text-align: center; }
 .sent h2 { font-size: 27px; }
-/* Clipped at the bottom only, so the envelope disappears behind the counter */
-.mail-stage { position: relative; height: 180px; margin-bottom: 14px; clip-path: inset(-60px -300px 0); }
-.mail-stage > * { position: absolute; left: 50%; }
-.mail { top: 30px; width: 176px; margin-left: -88px; overflow: visible; }
-.counter { bottom: 0; width: 240px; margin-left: -120px; }
-.postmark { transform-origin: 132px 62px; }
-.sent-badge { top: 34px; width: 112px; height: 112px; margin-left: -56px; padding: 0; border: 0; background: none; cursor: pointer; }
-.sent-badge svg { display: block; width: 100%; overflow: visible; }
+.mail-stage { position: relative; height: 213px; margin-bottom: 14px; }
+.mail-stage > *, .mail { position: absolute; left: 50%; }
+/* Clipped at the bottom only, so the envelope disappears behind the counter. It ends a little above
+   the counter's foot, whose ragged edge would let the envelope show through. */
+.mail-stage .mail-slot { inset: 0 0 8px; clip-path: inset(-60px -300px 0); }
+.mail-stage img { display: block; width: 100%; height: auto; }
+.mail { top: 0; width: 150px; margin-left: -75px; }
+/* Same place as the paw on img/letter-paw.webp, the stamped letter in the footer */
+.mail .postmark { position: absolute; top: 45%; left: 59.5%; width: 27.5%; }
+.mail-stage .counter { bottom: 0; width: 240px; margin-left: -120px; }
+.sent-badge { top: 8px; width: 112px; margin-left: -56px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .stage-play .mail { animation: mail-store 2.7s both; }
 .stage-play .postmark { animation: thump .45s .75s both cubic-bezier(.5, 0, .9, .5); }
 .stage-play .sent-badge { animation: bloom .7s 2.45s both var(--spring); }
@@ -513,7 +514,7 @@ html:not(.dark) .moon-disc { transform: translateY(70%); }
   45% { transform: translateY(5px) scale(.97); }
   50%, 62% { transform: none; }
   69% { transform: translateY(-12px); }
-  90%, 100% { opacity: 1; transform: translateY(154px); }
+  90%, 100% { opacity: 1; transform: translateY(160px); }
 }
 @keyframes thump { from { opacity: 0; transform: scale(3) rotate(-30deg); } to { opacity: 1; transform: none; } }
 @keyframes bloom { from { opacity: 0; transform: scale(0) rotate(-40deg); } }
@@ -522,9 +523,34 @@ html:not(.dark) .moon-disc { transform: translateY(70%); }
 .center { text-align: center; }
 
 /* ---------- footer ---------- */
-.forest-foot { position: relative; width: 100%; max-width: 1300px; margin: auto auto 0; padding-top: 74px; overflow: hidden; }
-.foot-scene { position: relative; width: 100%; aspect-ratio: 4 / 1; }
-.foot-scene img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.forest-foot { position: relative; width: 100%; margin-top: auto; padding-top: 74px; overflow: hidden; }
+.foot-scene { position: relative; width: 100%; max-width: 1300px; margin: 0 auto; aspect-ratio: 4 / 1; }
+/* Behind the bear, over the full width of the window: leaves and now and then a letter */
+.wind { --unit: 1px; position: absolute; inset: 56px 0 0; pointer-events: none; }
+/* As wide as the window, so that 100% is one crossing */
+.drift { position: absolute; left: 0; width: 100%; animation: cross 22s linear infinite; }
+.drift .leaf { width: calc(var(--size) * var(--unit)); animation: sway 5s ease-in-out infinite alternate; }
+.drift img { display: block; width: calc(80 * var(--unit)); animation: sway 4s ease-in-out infinite alternate; }
+.drift:has(img) { animation-iteration-count: 1; }
+@keyframes cross { from { transform: translateX(calc(100% + 16px)); } to { transform: translateX(-90px); } }
+@keyframes sway { from { transform: translateY(-9px) rotate(-16deg); } to { transform: translateY(11px) rotate(20deg); } }
+/* Four pictures on the same 287 x 270 canvas, in a scene of 1200 x 300 */
+.writer { position: absolute; top: 3.5%; left: 46.25%; width: 23.917%; aspect-ratio: 287 / 270; }
+.writer img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.writer-bear { position: absolute; inset: 0; transform-origin: 48% 82%; }
+.writer-pen { transform-origin: 31% 44%; animation: write 5.6s ease-in-out infinite; }
+.writer-hands { animation: write-hands 5.6s ease-in-out infinite; }
+/* A few strokes, a pause, a shorter line, a longer pause */
+@keyframes write {
+  0%, 42%, 50%, 74%, 100% { transform: none; }
+  5%, 19%, 33%, 58% { transform: translate(.5%, .5%) rotate(8deg); }
+  12%, 26%, 38%, 66% { transform: translate(-.4%, -.5%) rotate(-7deg); }
+}
+@keyframes write-hands {
+  0%, 42%, 50%, 74%, 100% { transform: none; }
+  5%, 19%, 33%, 58% { transform: translate(.25%, .25%); }
+  12%, 26%, 38%, 66% { transform: translate(-.2%, -.25%); }
+}
 .bear-hit { position: absolute; top: 4%; left: 46%; width: 22%; height: 90%; padding: 0; border: 0; border-radius: 46%; background: none; cursor: pointer; }
 .bubble {
   position: absolute;
@@ -598,6 +624,7 @@ html.splash-on #splash {
   /* Wide artwork would shrink to a strip: show a closer crop instead. */
   .scene { width: 190%; margin-left: -72%; }
   .foot-scene { width: 200%; margin-left: -64%; }
+  .wind { --unit: .72px; }
   .bubble { max-width: min(180px, 44vw); }
   .panel { padding: 20px 18px; }
   .paper { padding: 22px 20px 0; }
@@ -624,5 +651,6 @@ html.splash-on #splash {
   }
   .reveal { opacity: 1; transform: none; }
   .ambient, .fireflies, .mail { display: none; }
+  .drift { animation: none !important; transform: translateX(var(--rest)); }
   html.splash-on #splash, html.arriving::before { display: none; }
 }

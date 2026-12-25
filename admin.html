@@ -262,27 +262,6 @@
                   </div>
                   <p class="text-xs text-gray-500">建議尺寸: 360x270px (4:3)</p>
                 </div>
-
-                <!-- Footer Image -->
-                <div class="space-y-3">
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    底部橫幅 (Footer)
-                  </label>
-                  <div class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-4">
-                    <img v-if="config.images?.footer?.url" :src="config.images.footer.url" alt="Footer" class="w-full h-auto rounded mb-2">
-                    <div v-else class="h-32 flex items-center justify-center text-gray-400">
-                      無圖片
-                    </div>
-                    <input type="file" @change="handleImageUpload($event, 'footer')" accept="image/png" class="hidden" id="footer-upload">
-                    <label for="footer-upload" class="btn bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-900 dark:text-emerald-200 dark:hover:bg-emerald-800 w-full text-sm cursor-pointer">
-                      📤 上傳新圖片
-                    </label>
-                    <button @click="purgeImageCache('footer')" class="btn bg-orange-100 text-orange-800 hover:bg-orange-200 dark:bg-orange-900 dark:text-orange-200 dark:hover:bg-orange-800 w-full text-sm mt-2">
-                      🧹 清除 CDN 快取
-                    </button>
-                  </div>
-                  <p class="text-xs text-gray-500">建議尺寸: 寬度 1200px，比例 4:1</p>
-                </div>
               </div>
 
           <!-- Upload Progress -->
