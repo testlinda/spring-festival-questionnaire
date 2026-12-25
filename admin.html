@@ -382,6 +382,26 @@
             </p>
           </div>
 
+          <!-- Card images (local files only) -->
+          <div class="card">
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">🖼️ 卡片圖片</h2>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+              選填。依下列順序輪流放在每張卡片的右下角。圖檔只在這個瀏覽器分頁內使用，不會上傳。關閉或重新整理分頁後需要重選。
+            </p>
+            <label for="card-images" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              加入圖片（PNG、JPG 或 WebP，可一次選多張）
+            </label>
+            <input id="card-images" type="file" accept=".png,.jpg,.jpeg,.webp" multiple @change="handleCardImageFiles" class="block w-full text-sm text-gray-700 dark:text-gray-300">
+            <p v-if="cardImages.length === 0" class="mt-2 text-sm text-gray-500 dark:text-gray-400">未選擇，卡片上不會有圖片。</p>
+            <ol v-else class="mt-4 flex flex-wrap gap-4">
+              <li v-for="(image, index) in cardImages" :key="image.id" class="w-28 text-center text-sm text-gray-700 dark:text-gray-300">
+                <img :src="image.url" alt="" class="w-28 h-28 object-contain bg-white border border-gray-200 dark:border-gray-700 rounded">
+                <div class="mt-1 truncate" :title="image.name">{{ index + 1 }}. {{ image.name }}</div>
+                <button type="button" data-remove-image @click="removeCardImage(image.id)" :aria-label="'移除 ' + image.name" class="underline text-gray-600 dark:text-gray-400">移除</button>
+              </li>
+            </ol>
+          </div>
+
           <!-- Address selection -->
           <div class="card">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -419,6 +439,41 @@
           <!-- Print -->
           <div class="card">
             <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">🖨️ 列印</h2>
+
+            <fieldset class="mb-4">
+              <legend class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">版面</legend>
+              <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-700 dark:text-gray-300">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="card-layout" value="standard" v-model="cardLayout">
+                  一般
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="card-layout" value="avoid-text" v-model="cardLayout">
+                  避開灰字
+                </label>
+              </div>
+            </fieldset>
+
+            <!-- Background (local file only, never in the repo) -->
+            <div v-if="cardLayout === 'avoid-text'" class="mb-4 space-y-2">
+              <label for="card-background" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                背景圖（選填，A4 直式 PNG 或 JPG）
+              </label>
+              <p class="text-sm text-gray-600 dark:text-gray-400">
+                圖檔只在這個瀏覽器分頁內使用，不會上傳。關閉或重新整理分頁後需要重選。
+              </p>
+              <input id="card-background" type="file" accept=".png,.jpg,.jpeg" @change="handleBackgroundFile" class="block w-full text-sm text-gray-700 dark:text-gray-300">
+              <p class="text-sm">
+                <span v-if="cardBackground.state === 'none'" class="text-amber-700 dark:text-amber-300">尚未選擇背景圖：卡片會避開灰字的位置，但不會印出灰字。</span>
+                <span v-else-if="cardBackground.state === 'loading'" class="text-blue-600 dark:text-blue-400">載入中：{{ cardBackground.fileName }}</span>
+                <span v-else-if="cardBackground.state === 'ready'">
+                  <span class="text-emerald-700 dark:text-emerald-300">✓ 已載入：{{ cardBackground.fileName }}</span>
+                  <button type="button" @click="clearCardBackground" class="ml-2 underline text-gray-600 dark:text-gray-400">移除</button>
+                </span>
+                <span v-else class="text-red-600 dark:text-red-400">{{ cardBackground.error }}：{{ cardBackground.fileName }}</span>
+              </p>
+            </div>
+
             <button @click="printAddressCards" :disabled="!canPrint" class="btn bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-700 dark:hover:bg-emerald-800 disabled:opacity-50 disabled:cursor-not-allowed">
               🖨️ 列印地址卡
             </button>
@@ -446,26 +501,27 @@
         <!-- Card sheet: the preview is the printed output. Fixed colours only, no dark: classes. -->
         <div v-if="cardPages.length > 0" class="card-sheet-preview">
           <div class="card-sheet" ref="cardSheet">
-            <div v-for="(page, pageIndex) in cardPages" :key="pageIndex" class="card-page">
+            <div v-for="(page, pageIndex) in cardPages" :key="pageIndex" :class="['card-page', { 'is-avoiding-text': cardLayout === 'avoid-text' }]">
+              <img v-if="cardLayout === 'avoid-text' && cardBackground.url" :src="cardBackground.url" class="card-page-background" alt="">
               <div
                 v-for="card in page"
                 :key="card.uid"
                 :data-card-uid="card.uid"
-                :class="['address-card', { 'is-overflowing': overflowingUids.includes(card.uid) }]"
+                :class="['address-card', { 'is-name-only': card.isNameOnly, 'is-overflowing': overflowingUids.includes(card.uid) }]"
               >
-                <span class="crop-mark tl"></span>
-                <span class="crop-mark tr"></span>
-                <span class="crop-mark bl"></span>
-                <span class="crop-mark br"></span>
-                <div class="card-sender">
-                  <div v-if="cardSender.name" class="card-sender-name">{{ cardSender.name }}</div>
-                  <div v-if="cardSender.address">{{ cardSender.address }}</div>
-                  <div v-if="cardSender.phone">{{ cardSender.phone }}</div>
-                </div>
-                <hr class="card-divider">
-                <div class="card-recipient">
-                  <div class="card-recipient-name">{{ card.name }}</div>
-                  <div class="card-recipient-address">{{ card.zoneAndAddress }}</div>
+                <div v-if="card.imageUrl" class="card-image"><img :src="card.imageUrl" alt=""></div>
+                <div class="card-text">
+                  <div class="card-sender">
+                    <template v-if="!card.isNameOnly">
+                      <div v-if="cardSender.address">{{ cardSender.address }}</div>
+                      <div v-if="cardSender.nameLine">{{ cardSender.nameLine }}</div>
+                    </template>
+                  </div>
+                  <div class="card-recipient">
+                    <div class="card-recipient-zone">{{ card.zone }}</div>
+                    <div class="card-recipient-address">{{ card.address }}</div>
+                    <div class="card-recipient-name">{{ card.name }}</div>
+                  </div>
                 </div>
               </div>
             </div>

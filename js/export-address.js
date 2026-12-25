@@ -5,6 +5,9 @@
  * never live in the repo, on the site, or in config.json (which is public):
  * the fonts are commercial and must not be distributed.
  *
+ * The page background and card images are also picked by the user and never
+ * uploaded. The background stays out of the repo: it carries a company name.
+ *
  * A FontFace is only valid in the document that registered it, so printing must
  * happen in this page (window.print), never in a window opened with window.open.
  */
@@ -26,6 +29,16 @@
   // and must never go into config.json, which is served publicly.
   const SENDER_STORAGE_KEY = 'spring-festival-card-sender';
   const EMPTY_SENDER = { name: '', address: '', phone: '' };
+
+  // Must match the grid rows in css/print-cards.css.
+  const CARDS_PER_PAGE = {
+    'standard': 10,
+    'avoid-text': 6
+  };
+
+  // The page background covers a whole A4 portrait page.
+  const PAGE_ASPECT_RATIO = 210 / 297;
+  const ASPECT_TOLERANCE = 0.01;
 
   function assertRole(role) {
     if (!Object.prototype.hasOwnProperty.call(FONT_FAMILIES, role)) {
@@ -55,6 +68,37 @@
   }
 
   /**
+   * Returns an object URL and the aspect ratio of an image file. The caller revokes
+   * the URL. Rejects when the browser cannot decode the file as an image.
+   */
+  async function loadImageFromFile(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      return { url, ratio: image.naturalWidth / image.naturalHeight };
+    } catch (error) {
+      URL.revokeObjectURL(url);
+      throw error;
+    }
+  }
+
+  /**
+   * Returns an object URL for the page background image. The caller revokes it.
+   * Rejects with a RangeError when the image is not A4 portrait: the card positions
+   * only fit the A4 portrait template.
+   */
+  async function loadBackgroundFromFile(file) {
+    const { url, ratio } = await loadImageFromFile(file);
+    if (Math.abs(ratio - PAGE_ASPECT_RATIO) > ASPECT_TOLERANCE) {
+      URL.revokeObjectURL(url);
+      throw new RangeError('Background is not A4 portrait');
+    }
+    return url;
+  }
+
+  /**
    * True when the value is empty or a backend placeholder such as "not found".
    */
   function isMissing(value) {
@@ -67,6 +111,20 @@
 
   function cleanValue(value) {
     return isMissing(value) ? '' : String(value).trim();
+  }
+
+  /**
+   * Splits a postal code after the third digit: 103037 -> "103 037", 24244 -> "242 44".
+   */
+  function formatZone(zone) {
+    return zone.replace(/^(\d{3})(\d{2,3})$/, '$1 $2');
+  }
+
+  /**
+   * Adds an envelope suffix (收 or 寄) after a name, unless it is already there.
+   */
+  function withSuffix(name, suffix) {
+    return name === '' || name.endsWith(suffix) ? name : `${name} ${suffix}`;
   }
 
   function loadSender() {
@@ -128,6 +186,8 @@
    */
   async function printCards(fileTitle) {
     await document.fonts.ready;
+    const images = document.querySelectorAll('.card-page img');
+    await Promise.all(Array.from(images).map(image => image.decode()));
 
     const originalTitle = document.title;
     const restoreTitle = () => {
@@ -142,9 +202,14 @@
 
   window.addressCardExport = {
     FONT_FAMILIES,
+    CARDS_PER_PAGE,
     loadFontFromFile,
+    loadImageFromFile,
+    loadBackgroundFromFile,
     isMissing,
     cleanValue,
+    formatZone,
+    withSuffix,
     loadSender,
     saveSender,
     chunk,

@@ -46,6 +46,9 @@ const app = Vue.createApp({
       sender: { state: 'none', fileName: '' },     // state: none | loading | ready | error
       recipient: { state: 'none', fileName: '' }
     },
+    cardImages: [],  // [{ id, name, url }], used in turn, one per card
+    cardLayout: 'standard',  // 'standard' or 'avoid-text' (rows clear of the template's grey text)
+    cardBackground: { state: 'none', fileName: '', url: '', error: '' },  // state: none | loading | ready | error
 
     // Upload
     uploadProgress: null
@@ -115,35 +118,45 @@ const app = Vue.createApp({
     },
 
     cardSender() {
-      const clean = window.addressCardExport.cleanValue;
+      const { cleanValue: clean, withSuffix } = window.addressCardExport;
       const sender = this.senderInput;
       return {
-        name: clean(sender.name),
         address: clean(sender.address),
-        phone: clean(sender.phone)
+        // The phone shares the name line (full-width space), so it adds no third line.
+        nameLine: [withSuffix(clean(sender.name), '寄'), clean(sender.phone)].filter(Boolean).join('\u3000')
       };
     },
 
     senderConfigured() {
-      return Boolean(this.cardSender.name || this.cardSender.address);
+      const clean = window.addressCardExport.cleanValue;
+      return Boolean(clean(this.senderInput.name) || clean(this.senderInput.address));
     },
 
     /**
      * Cards in the order the list is displayed (sortedAddresses).
      */
     selectedCards() {
-      const clean = window.addressCardExport.cleanValue;
+      const { cleanValue: clean, formatZone, withSuffix } = window.addressCardExport;
+      const images = this.cardImages;
       return this.sortedAddresses
         .filter(addr => this.selectedUids.includes(addr._uid))
-        .map(addr => ({
-          uid: addr._uid,
-          name: clean(addr.name),
-          zoneAndAddress: [clean(addr.zone_id), clean(addr.address)].filter(Boolean).join(' ')
-        }));
+        .map((addr, index) => {
+          const zone = formatZone(clean(addr.zone_id));
+          const address = clean(addr.address);
+          return {
+            uid: addr._uid,
+            name: withSuffix(clean(addr.name), '收'),
+            zone,
+            address,
+            isNameOnly: !zone && !address,  // handed over in person: no sender either
+            imageUrl: images.length > 0 ? images[index % images.length].url : ''
+          };
+        });
     },
 
     cardPages() {
-      return window.addressCardExport.chunk(this.selectedCards, 8);
+      const { chunk, CARDS_PER_PAGE } = window.addressCardExport;
+      return chunk(this.selectedCards, CARDS_PER_PAGE[this.cardLayout]);
     },
 
     canPrint() {
@@ -565,6 +578,60 @@ const app = Vue.createApp({
     },
 
     /**
+     * Adds the picked images after the existing ones. File dialogs do not return a
+     * reliable order, so each batch is sorted by file name.
+     */
+    async handleCardImageFiles(event) {
+      const files = Array.from(event.target.files)
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      // Reset so picking the same file again still fires change.
+      event.target.value = '';
+
+      for (const file of files) {
+        try {
+          const { url } = await window.addressCardExport.loadImageFromFile(file);
+          this.cardImages.push({ id: url, name: file.name, url });
+        } catch (error) {
+          console.warn('Card image load failed:', error.name);
+          this.showToast(`圖片無法讀取：${file.name}`, 'error');
+        }
+      }
+    },
+
+    removeCardImage(id) {
+      this.cardImages = this.cardImages.filter(image => image.id !== id);
+      URL.revokeObjectURL(id);
+    },
+
+    async handleBackgroundFile(event) {
+      const file = event.target.files[0];
+      // Reset so picking the same file again still fires change.
+      event.target.value = '';
+      if (!file) {
+        return;
+      }
+
+      this.clearCardBackground();
+      this.cardBackground = { state: 'loading', fileName: file.name, url: '', error: '' };
+      try {
+        const url = await window.addressCardExport.loadBackgroundFromFile(file);
+        this.cardBackground = { state: 'ready', fileName: file.name, url, error: '' };
+      } catch (error) {
+        console.warn('Background load failed:', error.name);
+        const message = error instanceof RangeError ? '背景圖不是 A4 直式比例' : '背景圖無法讀取';
+        this.cardBackground = { state: 'error', fileName: file.name, url: '', error: message };
+        this.showToast(message, 'error');
+      }
+    },
+
+    clearCardBackground() {
+      if (this.cardBackground.url) {
+        URL.revokeObjectURL(this.cardBackground.url);
+      }
+      this.cardBackground = { state: 'none', fileName: '', url: '', error: '' };
+    },
+
+    /**
      * Measures clipped cards. Runs only on the export tab: hidden cards measure 0.
      */
     async checkCardOverflow() {
@@ -583,7 +650,8 @@ const app = Vue.createApp({
       const now = new Date();
       const pad = n => String(n).padStart(2, '0');
       const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-      await window.addressCardExport.printCards(`address-cards-${date}`);
+      const suffix = this.cardLayout === 'avoid-text' ? '-avoid-text' : '';
+      await window.addressCardExport.printCards(`address-cards-${date}${suffix}`);
     }
   }
 }).mount('#app');

@@ -1,8 +1,12 @@
 /**
  * Address card sheet (admin.html, export tab).
  *
- * Layout: A4 portrait, 2 columns x 4 rows, card 95mm x 54mm, gap 3mm,
- * top margin 5mm, columns centred horizontally ((210 - 95*2 - 3) / 2 = 8.5mm).
+ * Layout: A4 portrait, 2 columns, cards 93mm x 54mm with shared edges, margins
+ * 10mm top and 12mm sides. Card positions and type sizes follow the address cards
+ * laid out by hand in 2026.
+ *   standard:   5 rows from 10mm, 10 cards
+ *   avoid-text: rows at 10mm, 94mm and 148mm, 6 cards
+ * js/export-address.js (CARDS_PER_PAGE) must match the number of rows.
  *
  * Colours are fixed on purpose. theme.js puts .dark on <html> by default; any
  * dark: variant here would print white text on white paper.
@@ -23,74 +27,117 @@
 }
 
 .card-page {
+  position: relative;
   width: 210mm;
   height: 297mm;
   box-sizing: border-box;
-  padding: 5mm 8.5mm;
+  padding: 10mm 12mm;
   display: grid;
-  grid-template-columns: 95mm 95mm;
-  grid-template-rows: repeat(4, 54mm);
-  gap: 3mm;
+  grid-template-columns: 93mm 93mm;
+  grid-template-rows: repeat(5, 54mm);
   align-content: start;
   background: #ffffff;
-  color: #111111;
+  color: #000000;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   flex-shrink: 0;
 }
 
+/**
+ * Rows moved clear of the grey text on the background template, which sits at
+ * y 66.4-84.8mm and 217.1-235.5mm. The first row track includes the 30mm gap below
+ * its cards. Another template needs its own row positions.
+ */
+.card-page.is-avoiding-text {
+  grid-template-rows: 84mm 54mm 54mm;
+}
+
+/* An <img>, not a CSS background: browsers print it without "Background graphics". */
+.card-page-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 210mm;
+  height: 297mm;
+  max-width: none;
+}
+
+/* The outline is the cut line. Centred on the edge, so neighbours share one line. */
 .address-card {
   position: relative;
   box-sizing: border-box;
-  width: 95mm;
+  width: 93mm;
   height: 54mm;
-  padding: 4mm;
+  padding: 4.6mm 2mm 0 7mm;
   overflow: hidden;
-  color: #111111;
-  background: #ffffff;
+  outline: 0.18mm solid #f2f2f2;
+  outline-offset: -0.09mm;
 }
 
 .address-card.is-overflowing {
+  z-index: 1;
   outline: 0.6mm solid #dc2626;
 }
 
-/* Crop marks: 3mm L-shapes at each corner */
-.crop-mark {
+/**
+ * Card image, bottom right. It keeps its proportions within 24.3mm x 34.6mm; tall
+ * images are cut off by the card edge. This wrapper does the clipping, so a tall
+ * image does not count as overflowing text (findOverflowingCards).
+ */
+.card-image {
   position: absolute;
-  width: 3mm;
-  height: 3mm;
-  border: 0 solid #999999;
+  top: 31.3mm;
+  right: 2mm;
+  bottom: 0;
+  width: 24.3mm;
+  overflow: hidden;
 }
-.crop-mark.tl { top: 0; left: 0; border-top-width: 0.2mm; border-left-width: 0.2mm; }
-.crop-mark.tr { top: 0; right: 0; border-top-width: 0.2mm; border-right-width: 0.2mm; }
-.crop-mark.bl { bottom: 0; left: 0; border-bottom-width: 0.2mm; border-left-width: 0.2mm; }
-.crop-mark.br { bottom: 0; right: 0; border-bottom-width: 0.2mm; border-right-width: 0.2mm; }
+.card-image img {
+  width: 24.3mm;
+  height: 34.6mm;
+  max-width: none;
+  object-fit: contain;
+  object-position: center top;
+}
 
+/* No address on the card: there is room for the whole image. */
+.address-card.is-name-only .card-image {
+  top: auto;
+  bottom: 3mm;
+}
+.address-card.is-name-only .card-image img {
+  object-position: center bottom;
+}
+
+/* Above the image. min-height keeps each line in place when a field is empty. */
+.card-text {
+  position: relative;
+  overflow-wrap: anywhere;
+  text-autospace: normal;
+}
 .card-sender {
+  min-height: 26pt;
   font-family: 'AddressCard-Sender';
-  font-size: 8pt;
-  line-height: 1.4;
+  font-size: 11pt;
+  line-height: 13pt;
 }
-.card-sender-name {
-  font-size: 9pt;
-}
-
-.card-divider {
-  border: 0;
-  border-top: 0.2mm solid #cccccc;
-  margin: 2mm 0;
-}
-
 .card-recipient {
   font-family: 'AddressCard-Recipient';
-  line-height: 1.4;
 }
-.card-recipient-name {
+.card-recipient-zone {
+  min-height: 16pt;
+  margin-top: 12pt;
   font-size: 14pt;
-  margin-bottom: 1mm;
+  line-height: 16pt;
 }
 .card-recipient-address {
-  font-size: 11pt;
-  word-break: break-all;
+  min-height: 16pt;
+  font-size: 12pt;
+  line-height: 16pt;
+}
+.card-recipient-name {
+  margin-top: 20pt;
+  font-size: 16pt;
+  line-height: 20pt;
 }
 
 @page {
@@ -138,6 +185,6 @@
   }
 
   body.print-address-cards .address-card.is-overflowing {
-    outline: none;
+    outline: 0.18mm solid #f2f2f2;
   }
 }
