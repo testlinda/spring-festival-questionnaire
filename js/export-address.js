@@ -5,8 +5,8 @@
  * never live in the repo, on the site, or in config.json (which is public):
  * the fonts are commercial and must not be distributed.
  *
- * The page background and card images are also picked by the user and never
- * uploaded. The background stays out of the repo: it carries a company name.
+ * The page background, card backgrounds and card images are also picked by the user
+ * and never uploaded. The page background stays out of the repo: it carries a company name.
  *
  * A FontFace is only valid in the document that registered it, so printing must
  * happen in this page (window.print), never in a window opened with window.open.

@@ -47,8 +47,9 @@ const app = Vue.createApp({
       recipient: { state: 'none', fileName: '' }
     },
     cardImages: [],  // [{ id, name, url }], used in turn, one per card
+    cardBackgrounds: [],  // same shape and turns; covers the whole card
     cardLayout: 'standard',  // 'standard' or 'avoid-text' (rows clear of the template's grey text)
-    cardBackground: { state: 'none', fileName: '', url: '', error: '' },  // state: none | loading | ready | error
+    pageBackground: { state: 'none', fileName: '', url: '', error: '' },  // state: none | loading | ready | error
 
     // Upload
     uploadProgress: null
@@ -137,7 +138,7 @@ const app = Vue.createApp({
      */
     selectedCards() {
       const { cleanValue: clean, formatZone, withSuffix } = window.addressCardExport;
-      const images = this.cardImages;
+      const urlInTurn = (images, index) => images.length > 0 ? images[index % images.length].url : '';
       return this.sortedAddresses
         .filter(addr => this.selectedUids.includes(addr._uid))
         .map((addr, index) => {
@@ -149,7 +150,8 @@ const app = Vue.createApp({
             zone,
             address,
             isNameOnly: !zone && !address,  // handed over in person: no sender either
-            imageUrl: images.length > 0 ? images[index % images.length].url : ''
+            imageUrl: urlInTurn(this.cardImages, index),
+            backgroundUrl: urlInTurn(this.cardBackgrounds, index)
           };
         });
     },
@@ -609,8 +611,9 @@ const app = Vue.createApp({
     /**
      * Adds the picked images after the existing ones. File dialogs do not return a
      * reliable order, so each batch is sorted by file name.
+     * @param {string} list - 'cardImages' or 'cardBackgrounds'
      */
-    async handleCardImageFiles(event) {
+    async handleCardImageFiles(event, list) {
       const files = Array.from(event.target.files)
         .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
       // Reset so picking the same file again still fires change.
@@ -619,7 +622,7 @@ const app = Vue.createApp({
       for (const file of files) {
         try {
           const { url } = await window.addressCardExport.loadImageFromFile(file);
-          this.cardImages.push({ id: url, name: file.name, url });
+          this[list].push({ id: url, name: file.name, url });
         } catch (error) {
           console.warn('Card image load failed:', error.name);
           this.showToast(`圖片無法讀取：${file.name}`, 'error');
@@ -627,12 +630,12 @@ const app = Vue.createApp({
       }
     },
 
-    removeCardImage(id) {
-      this.cardImages = this.cardImages.filter(image => image.id !== id);
+    removeCardImage(list, id) {
+      this[list] = this[list].filter(image => image.id !== id);
       URL.revokeObjectURL(id);
     },
 
-    async handleBackgroundFile(event) {
+    async handlePageBackgroundFile(event) {
       const file = event.target.files[0];
       // Reset so picking the same file again still fires change.
       event.target.value = '';
@@ -640,24 +643,24 @@ const app = Vue.createApp({
         return;
       }
 
-      this.clearCardBackground();
-      this.cardBackground = { state: 'loading', fileName: file.name, url: '', error: '' };
+      this.clearPageBackground();
+      this.pageBackground = { state: 'loading', fileName: file.name, url: '', error: '' };
       try {
         const url = await window.addressCardExport.loadBackgroundFromFile(file);
-        this.cardBackground = { state: 'ready', fileName: file.name, url, error: '' };
+        this.pageBackground = { state: 'ready', fileName: file.name, url, error: '' };
       } catch (error) {
         console.warn('Background load failed:', error.name);
         const message = error instanceof RangeError ? '背景圖不是 A4 直式比例' : '背景圖無法讀取';
-        this.cardBackground = { state: 'error', fileName: file.name, url: '', error: message };
+        this.pageBackground = { state: 'error', fileName: file.name, url: '', error: message };
         this.showToast(message, 'error');
       }
     },
 
-    clearCardBackground() {
-      if (this.cardBackground.url) {
-        URL.revokeObjectURL(this.cardBackground.url);
+    clearPageBackground() {
+      if (this.pageBackground.url) {
+        URL.revokeObjectURL(this.pageBackground.url);
       }
-      this.cardBackground = { state: 'none', fileName: '', url: '', error: '' };
+      this.pageBackground = { state: 'none', fileName: '', url: '', error: '' };
     },
 
     /**

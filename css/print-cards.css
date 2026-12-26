@@ -61,7 +61,11 @@
   max-width: none;
 }
 
-/* The outline is the cut line. Centred on the edge, so neighbours share one line. */
+/**
+ * The outline is the cut line, just outside the card. A card background covers the
+ * line of the card before it, so there is one line between cards, not two: on a dark
+ * background a wider one would leave a pale rim after cutting.
+ */
 .address-card {
   position: relative;
   box-sizing: border-box;
@@ -70,12 +74,27 @@
   padding: 4.6mm 2mm 0 7mm;
   overflow: hidden;
   outline: 0.18mm solid #f2f2f2;
-  outline-offset: -0.09mm;
+  outline-offset: 0;
+  isolation: isolate;
 }
 
 .address-card.is-overflowing {
   z-index: 1;
   outline: 0.6mm solid #dc2626;
+}
+
+/**
+ * Card background, edge to edge. Below the card's outline, so the cut line and the
+ * red overflow frame stay visible on it.
+ */
+.card-background {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /**
