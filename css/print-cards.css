@@ -79,29 +79,26 @@
 }
 
 /**
- * Card image, bottom right. It keeps its proportions within 24.3mm x 34.6mm; tall
- * images are cut off by the card edge. This wrapper does the clipping, so a tall
- * image does not count as overflowing text (findOverflowingCards).
+ * Card image, bottom right, below the address. The whole image is shown, scaled to
+ * fit 24.3mm x 21.3mm (about 8:7), so portrait images come out narrower.
  */
 .card-image {
   position: absolute;
   top: 31.3mm;
   right: 2mm;
-  bottom: 0;
+  bottom: 1.4mm;
   width: 24.3mm;
-  overflow: hidden;
 }
 .card-image img {
-  width: 24.3mm;
-  height: 34.6mm;
-  max-width: none;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  object-position: center top;
+  object-position: right top;
 }
 
-/* No address on the card: there is room for the whole image. */
+/* No address on the card: room for up to 24.3mm x 34.6mm. */
 .address-card.is-name-only .card-image {
-  top: auto;
+  top: 16.4mm;
   bottom: 3mm;
 }
 .address-card.is-name-only .card-image img {
