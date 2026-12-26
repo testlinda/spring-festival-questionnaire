@@ -3,6 +3,9 @@
  * Dark mode management, local storage, automatic system theme detection
  */
 
+// Browser bar colour per theme; same as --sky-top in forest.css
+const THEME_COLORS = { light: '#cfe3d6', dark: '#0b1714' };
+
 class ThemeManager {
   constructor(config) {
     this.config = config;
@@ -19,13 +22,13 @@ class ThemeManager {
   init() {
     // Load saved theme preference
     const savedTheme = this.loadTheme();
-    const defaultTheme = 'light'; // Default to light when no preference is saved
+    const defaultTheme = 'dark'; // Default to dark when no preference is saved
     
     if (savedTheme) {
       // Use saved theme
       this.setTheme(savedTheme, false);
     } else {
-      // Use default light theme when no saved preference exists
+      // Use default dark theme when no saved preference exists
       this.setTheme(defaultTheme, false);
     }
 
@@ -60,6 +63,10 @@ class ThemeManager {
     } else {
       document.documentElement.classList.remove('dark');
     }
+
+    // Update browser bar colour
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.content = THEME_COLORS[validTheme];
 
     // Update current theme
     this.currentTheme = validTheme;

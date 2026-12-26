@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="黑西西🐻賀卡地址收集系統 - 登記完成" />
-    <meta name="theme-color" content="#cfe3d6" />
+    <meta name="theme-color" content="#0b1714" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🌳</text></svg>" />
     <title>登記完成 - 黑西西🐻賀卡</title>
 
@@ -16,23 +16,23 @@
     <link rel="stylesheet" href="./css/styles.css" />
     <link rel="stylesheet" href="./css/forest.css" />
 
-    <!-- Runs before first paint: saved theme, page transition cover -->
+    <!-- Runs before first paint: saved light theme (dark is the default), page transition cover -->
     <script>
       (function (root) {
         try {
-          if (localStorage.getItem('spring-festival-theme') === 'dark') root.classList.add('dark');
+          if (localStorage.getItem('spring-festival-theme') === 'light') root.classList.remove('dark');
           if (sessionStorage.getItem('forest-arriving')) root.classList.add('arriving');
           sessionStorage.removeItem('forest-arriving');
-        } catch (error) { /* storage blocked: light theme, no transition */ }
+        } catch (error) { /* storage blocked: dark theme, no transition */ }
       })(document.documentElement);
     </script>
   </head>
   <body class="forest">
     <div id="toast-container" role="status" aria-live="polite"></div>
 
-    <button type="button" data-theme-toggle class="theme-toggle" aria-label="切換至深色模式">
-      <svg data-theme-icon="sun" class="hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd" /></svg>
-      <svg data-theme-icon="moon" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" /></svg>
+    <button type="button" data-theme-toggle class="theme-toggle" aria-label="切換至淺色模式">
+      <svg data-theme-icon="sun" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd" /></svg>
+      <svg data-theme-icon="moon" class="hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" /></svg>
     </button>
 
     <div id="app" v-cloak>
